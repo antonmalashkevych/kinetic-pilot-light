@@ -84,12 +84,12 @@ svg.k-i{width:1rem;height:1rem;flex:0 0 auto}
 #demobar kbd{background:var(--k-raised);border:1px solid var(--k-line-2);border-radius:4px;padding:1px 5px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10.5px;color:var(--k-ink-2)}
 
 /* ---------- frame ---------- */
-#app{display:flex;height:calc(100% - 40px)}
+#app{display:flex;height:100%}
 #stage{flex:1;display:flex;min-width:0}
 #page{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
 #panel{width:0;flex:none;background:var(--k-side);border-right:1px solid var(--k-line);display:flex;flex-direction:column;overflow:hidden;transition:width .22s ease;box-shadow:var(--k-shadow-panel)}
 #panel.open{width:400px}
-@media (max-width:900px){#sidebar{display:none!important}#panel.open{width:min(400px,88vw)}.canvas{position:fixed;inset:40px 0 0 0;width:auto!important;max-width:none!important;z-index:55}}
+@media (max-width:900px){#sidebar{display:none!important}#panel.open{width:min(400px,88vw)}.canvas{position:fixed;inset:0;width:auto!important;max-width:none!important;z-index:55}}
 @media (prefers-reduced-motion:reduce){#panel{transition:none}}
 
 /* ---------- sidebar (exact k-nav) ---------- */
@@ -967,17 +967,7 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
 
-<div id="demobar">
-  <span class="tag">Kinetic prototype</span><b>Option 1 · Kinetic-first</b>
-  <span>Kinetic · CHOC replica with the unified chat UX</span>
-  <div class="vsw" role="group" aria-label="Light theme version"><span class="vsw-l">Light theme</span><div class="vsw-seg"><button type="button" data-v="orange" aria-pressed="true">Orange</button><button type="button" data-v="grey" aria-pressed="false">Grey</button></div></div>
-  <span class="hint"><kbd>⌘J</kbd> Ask Kinetic anywhere · <kbd>Esc</kbd> close panel</span>
-</div>
-<script>(function(){var K='kinetic-light-variant',r=document.documentElement,v='orange';try{var q=new URLSearchParams(location.search).get('variant');var s=q||localStorage.getItem(K);if(s==='grey'||s==='orange')v=s}catch(e){}
-function set(x,save){v=x;r.setAttribute('data-variant',x);var bs=document.querySelectorAll('#demobar .vsw-seg button');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-v')===x?'true':'false');if(save){try{localStorage.setItem(K,x)}catch(e){}}try{window.dispatchEvent(new Event('kinetic-theme'))}catch(e){}}
-set(v,false);
-document.querySelector('#demobar .vsw-seg').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b)set(b.getAttribute('data-v'),true)});
-})();</script>
+<script>document.documentElement.setAttribute('data-variant','orange');</script>
 <script>/* keeps the Cerebrum frame in step with the page theme, also when the frame was still loading at the moment of the switch */
 (function(){function sync(){var f=document.getElementById('cereFrame');if(!f)return;try{var d=f.contentDocument,t=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';if(d&&d.documentElement&&d.body&&d.documentElement.getAttribute('data-theme')!==t)d.documentElement.setAttribute('data-theme',t)}catch(e){}}
 setInterval(sync,400);window.addEventListener('kinetic-theme',function(){setTimeout(sync,50);setTimeout(sync,600)});})();</script>
