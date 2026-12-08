@@ -102,6 +102,8 @@ svg.k-i{width:1rem;height:1rem;flex:0 0 auto}
 .k-iconbtn{width:2rem;height:2rem;flex:0 0 auto;display:inline-grid;vertical-align:middle;place-items:center;border-radius:.375rem;color:var(--k-muted)}
 .k-iconbtn:hover{background:var(--k-hover);color:var(--k-ink)}
 .k-brand__toggle{margin-left:auto}
+.k-brand__home{display:flex;align-items:center;gap:.625rem;min-width:0;text-align:left;color:inherit;cursor:pointer;border-radius:.375rem}
+.k-nav.min .k-brand__home{display:none}
 .k-newchat{display:flex;align-items:center;gap:.625rem;margin-bottom:.5rem;padding:.625rem .75rem;cursor:pointer;border:1px solid var(--k-line-2);border-radius:var(--k-r);background:var(--k-surface);color:var(--k-ink);font-weight:600;width:100%}
 .k-newchat:hover{border-color:var(--k-accent);color:var(--k-accent-ink)}
 .k-navitem{display:flex;align-items:center;gap:.625rem;width:100%;cursor:pointer;border-radius:.375rem;color:var(--k-ink-2);padding:.5625rem .75rem;text-decoration:none}
@@ -846,8 +848,6 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 /* Grey version: primary buttons (New chat, New agent, Send, Save...) are solid slate #334155 (Cerebrum light accent) with white text */
 :root[data-theme="light"][data-variant="grey"]{--k-grad:#334155;--k-on-grad:#ffffff}
 /* Orange version: primary buttons and the send button are defined in the "#FF5100 accent system" block at the end of this stylesheet */
-/* Ask Kinetic button removed in both light versions */
-.askkinetic{display:none!important}
 /* Selected chip and segment (light theme): translucent accent fill, accent text, accent border. Orange version = orange, Grey version = slate. */
 :root[data-theme="light"] .k-chip.on,:root[data-theme="light"] .ae-dchip.on{background:var(--k-accent-soft);border-color:var(--k-accent);color:var(--k-accent-ink)}
 :root[data-theme="light"] .k-seg button.on{background:var(--k-accent-soft);color:var(--k-accent-ink);box-shadow:inset 0 0 0 1px var(--k-accent)}
@@ -1053,6 +1053,26 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 :root[data-theme="light"]:not([data-variant="grey"]) .k-home__id{justify-content:center}
 :root[data-theme="light"]:not([data-variant="grey"]) .k-home__title{font-size:32px;font-weight:700;letter-spacing:-.01em;line-height:1.2;text-align:center;margin:0 0 .625rem;color:#0D203A}
 :root[data-theme="light"]:not([data-variant="grey"]) .k-home__sub{font-size:16px;text-align:center;max-width:none;margin:0 0 1.75rem;color:#51607A}
+/* Header search (2026-12-08): field in the header on every page, full results page, recent searches on focus */
+.k-headl,.k-headr{display:flex;align-items:center;gap:.75rem;min-width:0}
+/* left zone ends where the chat column begins: 50% of the header minus half the 51.25rem column, its padding and the gap */
+.k-headl{flex:0 0 auto;min-width:calc(50% - 24.875rem)}
+.k-headr{flex:1 1 0;justify-content:flex-end}
+.k-gs{position:relative;flex:0 1 26rem;min-width:11rem}
+.k-gs .k-search{display:flex;width:100%;min-width:0}
+.k-gs .k-search kbd{font:inherit;font-size:.6875rem;color:var(--k-muted);flex:none}
+.k-gs input::-webkit-search-cancel-button{display:none}
+.k-gsdrop{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;background:var(--k-surface);border:1px solid var(--k-line-2);border-radius:12px;box-shadow:0 10px 30px rgba(13,32,58,.12);padding:6px;max-height:70vh;overflow:auto}
+.k-gsdrop:empty{display:none}
+.k-gsdrop h3{margin:8px 10px 4px;font-size:.6875rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--k-muted)}
+.k-gsdrop button{display:flex;align-items:center;gap:.625rem;width:100%;min-height:2rem;padding:6px 10px;border-radius:8px;text-align:left;font-size:.8125rem;color:var(--k-ink)}
+.k-gsdrop button:hover,.k-gsdrop button:focus-visible{background:var(--k-accent-soft);color:var(--k-accent-ink);outline:none}
+.k-gsdrop button .k-i{width:16px;height:16px;flex:none;color:var(--k-muted)}
+.k-gsdrop button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-gsdrop button small{margin-left:auto;flex:none;font-size:.6875rem;color:var(--k-muted)}
+.k-gsgroup{margin:0 0 1.5rem}
+.k-gsgroup h2{display:flex;align-items:center;gap:.5rem;font-size:.9375rem;font-weight:700;margin:0 0 .625rem}
+.k-conv .st.neutral{color:var(--k-ink-2)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
 
@@ -2151,7 +2171,8 @@ const S={
   streaming:false,
   returnPage:null,
   libSeg:'tree', libChip:'All', cereTab:'Kinetic graph', cereGroup:'Lobe', cereEdit:false, cereFs:false, cereMeta:'7,452 neurons · 32 kinds · 17,036 synapses', agentsTab:'My agents', convChip:'All',
-  mode:'Precise', modeOpen:false, modeWhere:'main', canvas:null, fbOpen:null, fbWrite:false, keepScroll:false
+  mode:'Precise', modeOpen:false, modeWhere:'main', canvas:null, fbOpen:null, fbWrite:false, keepScroll:false,
+  search:{q:'',chip:'All',recent:[]}
 };
 
 const PROMPTS=[
@@ -2586,10 +2607,11 @@ function homeHTML(){
 
 /* ============ exact page replicas ============ */
 function headHTML(crumb,showAsk=true){
-  const dock=S.returnPage&&S.page==='home'&&S.thread.length?`<button class="k-btn" id="dockBtn" style="margin-left:auto">${ic('minimize-2')}Dock to panel</button>`:'';
+  const dock=S.returnPage&&S.page==='home'&&S.thread.length?`<button class="k-btn" id="dockBtn">${ic('minimize-2')}Dock to panel</button>`:'';
+  const gs=`<div class="k-gs"><label class="k-search">${ic('search')}<input id="gsearch" type="search" autocomplete="off" placeholder="Search conversations, library and agents" aria-label="Search conversations, library and agents" value="${S.page==='search'?esc(S.search.q):''}"><kbd>⌘K</kbd></label></div>`;
   const crumbs=`<nav class="k-crumbs"><ol><li><a data-nav="home" data-nav-first="1">Kinetic</a></li><li>/</li><li class="cur">${crumb}</li></ol></nav>`;
-  if(showAsk)return `<div class="k-head"><button class="k-btn askkinetic" id="askkineticBtn">${S.thread.length?'<span class="dot"></span>':ic('message-square')}Ask Kinetic <kbd>⌘J</kbd></button>${crumbs}<button class="k-btn k-themebtn" id="themeBtn" data-theme-toggle="1" style="margin-left:auto" title="${curTheme()==='light'?'Switch to dark theme':'Switch to light theme'}" aria-label="Toggle theme">${ic(curTheme()==='light'?'moon':'sun')}</button></div>`;
-  return `<div class="k-head">${crumbs}${dock}<button class="k-btn k-themebtn" id="themeBtn" data-theme-toggle="1" style="margin-left:${dock?'.25rem':'auto'}" title="${curTheme()==='light'?'Switch to dark theme':'Switch to light theme'}" aria-label="Toggle theme">${ic(curTheme()==='light'?'moon':'sun')}</button></div>`;
+  if(showAsk)return `<div class="k-head"><div class="k-headl"><button class="k-btn askkinetic" id="askkineticBtn">${S.thread.length?'<span class="dot"></span>':ic('message-square')}Ask Kinetic <kbd>⌘J</kbd></button>${crumbs}</div>${gs}<div class="k-headr"><button class="k-btn k-themebtn" id="themeBtn" data-theme-toggle="1" title="${curTheme()==='light'?'Switch to dark theme':'Switch to light theme'}" aria-label="Toggle theme">${ic(curTheme()==='light'?'moon':'sun')}</button></div></div>`;
+  return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${dock}<button class="k-btn k-themebtn" id="themeBtn" data-theme-toggle="1" title="${curTheme()==='light'?'Switch to dark theme':'Switch to light theme'}" aria-label="Toggle theme">${ic(curTheme()==='light'?'moon':'sun')}</button></div></div>`;
 }
 
 function libraryHTML(){
@@ -2685,11 +2707,76 @@ function conversationsHTML(){
   </div></div>`;
 }
 
+/* Search: the field lives in the header (headHTML). Enter or a suggestion opens this results page.
+   The field shows the query only while results are on screen; elsewhere it is empty and focus lists the last search first. */
+let gsNoRestore=false;
+const SEARCH_SUGGEST=['denials by payer','A/R over 90 days','late charges','payer scorecard','cash vs goal'];
+function searchDocs(){
+  const conv=[
+   {t:'Denied dollars by payer, last month',k:'denial denied payer',when:'Today',q:PROMPTS[1].q},
+   {t:'A/R over 90 days, dollars and share of total A/R',k:'a/r ar aging receivable',when:'Yesterday',q:PROMPTS[0].q},
+   {t:'129 / N770 denial drill-down, October',k:'denial reason payer',when:'Dec 4',q:PROMPTS[5].q},
+   {t:'Month-to-date cash against goal',k:'cash mtd goal',when:'Dec 3',q:PROMPTS[2].q},
+   {t:'Late charges by charge department',k:'late charge department',when:'Dec 2',q:PROMPTS[4].q}
+  ].map(d=>({...d,g:'Conversations',icon:'message-square',kind:'Conversation'}));
+  const lib=[
+   {t:'Top payer scorecard',kind:'Dashboard',icon:'layout-dashboard',k:'payer scorecard denial a/r cash',when:'Dec 5'},
+   {t:'Denied dollars by payer',kind:'Chart',icon:'chart-column',k:'denial denied payer',when:'Today'},
+   {t:'A/R aging summary',kind:'Report',icon:'file-text',k:'a/r ar aging 90 days receivable',when:'Dec 1'},
+   {t:'Weekly denials briefing',kind:'Briefing',icon:'file-text',k:'denial weekly payer',when:'Nov 30'},
+   {t:'Late charges by department',kind:'Chart',icon:'chart-column',k:'late charge department',when:'Dec 2'}
+  ].map(d=>({...d,g:'Library'}));
+  const ag=AGENTS.map(a=>({g:'Agents',icon:'bot',kind:'Agent',t:a.name,k:(a.instr||'')+' '+(a.skills||[]).join(' '),id:a.id,when:''}));
+  return [...conv,...lib,...ag];
+}
+function searchRun(q){
+  const stop=new Set(['by','vs','over','the','and','of','for','in','a','to']);
+  const toks=(q||'').toLowerCase().split(/[^a-z0-9\/]+/).filter(t=>t&&!stop.has(t)).map(t=>t.length>3&&t.endsWith('s')?t.slice(0,-1):t);
+  if(!toks.length)return [];
+  return searchDocs().map((d,i)=>{const hay=(d.t+' '+d.k).toLowerCase();return {d,i,n:toks.filter(t=>hay.includes(t)).length}})
+    .filter(x=>x.n>0).sort((x,y)=>y.n-x.n||x.i-y.i).map(x=>x.d);
+}
+function runSearch(q){
+  q=(q||'').trim();if(!q)return;
+  const same=q.toLowerCase()===S.search.q.toLowerCase();
+  S.search.recent=[q,...S.search.recent.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,5);
+  S.search.q=q;if(!same)S.search.chip='All';
+  S.page='search';S.returnPage=null;gsNoRestore=true;render();
+}
+function gsDropHTML(v){
+  v=(v||'').trim();const lv=v.toLowerCase();
+  const rec=S.search.recent.filter(r=>!lv||r.toLowerCase().includes(lv));
+  const sug=SEARCH_SUGGEST.filter(x=>!S.search.recent.some(r=>r.toLowerCase()===x.toLowerCase())&&(!lv||x.toLowerCase().includes(lv)));
+  let h='';
+  if(v&&!(S.page==='search'&&lv===S.search.q.toLowerCase()))h+=`<button data-gsq="${esc(v)}">${ic('search')}<span>Search for “${esc(v)}”</span><small>Enter</small></button>`;
+  if(rec.length)h+=`<h3>Recent searches</h3>`+rec.map((r,i)=>`<button data-gsq="${esc(r)}">${ic('history')}<span>${esc(r)}</span>${i===0&&S.page!=='search'?'<small>Back to results</small>':''}</button>`).join('');
+  if(sug.length)h+=`<h3>Try searching</h3>`+sug.map(x=>`<button data-gsq="${esc(x)}">${ic('search')}<span>${esc(x)}</span></button>`).join('');
+  return h;
+}
+function gsOpen(){
+  const w=document.querySelector('.k-gs'),f=el('gsearch');if(!w||!f)return;
+  let d=w.querySelector('.k-gsdrop');if(!d){d=document.createElement('div');d.className='k-gsdrop';w.appendChild(d)}
+  d.innerHTML=gsDropHTML(f.value);
+}
+function gsClose(){const d=document.querySelector('.k-gsdrop');if(d)d.remove()}
+document.addEventListener('focusin',e=>{if(e.target.id==='gsearch')gsOpen()});
+document.addEventListener('input',e=>{if(e.target.id==='gsearch')gsOpen()});
+document.addEventListener('click',e=>{if(e.target.id==='gsearch'){gsOpen();return}if(!e.target.closest('.k-gs'))gsClose()});
 function searchHTML(){
-  return headHTML('Search')+`<div class="k-scroll"><div class="k-wrap k-wrap--lib">
-  <div class="k-pagehead"><div><h1 class="k-h1">Search</h1><p class="k-sub">Conversations, library items and scheduled runs, from one place.</p></div></div>
-  <div style="max-width:48rem"><label class="k-search" style="width:100%">${ic('search')}<input placeholder="Search everything…" aria-label="Search everything"></label>
-  <div class="k-empty" style="margin-top:1.5rem"><p class="k-empty__title">Type to search</p><p>Results group by conversations, library and agents. Enter opens in full screen.</p></div></div>
+  const q=S.search.q,all=q?searchRun(q):[],groups=['Conversations','Library','Agents'];
+  const n=g=>g==='All'?all.length:all.filter(d=>d.g===g).length;
+  const chip=groups.includes(S.search.chip)&&n(S.search.chip)?S.search.chip:'All';
+  const row=d=>{
+    const attr=d.g==='Conversations'?`data-gsask="${esc(d.q)}"`:d.g==='Agents'?`data-gsagent="${esc(d.id)}"`:`data-act="Opening library items is mocked in this prototype"`;
+    return `<button class="k-conv" ${attr}>${ic(d.icon)}<span class="t">${esc(d.t)}</span><span class="st neutral">${d.kind}</span>${d.when?`<time>${d.when}</time>`:''}</button>`};
+  const sections=groups.filter(g=>(chip==='All'||chip===g)&&n(g)).map(g=>`<section class="k-gsgroup"><h2>${g}<span class="k-count">${n(g)}</span></h2>${all.filter(d=>d.g===g).map(row).join('')}</section>`).join('');
+  const head=q?`<div style="display:flex;align-items:center;gap:.5rem"><h1 class="k-h1">Results for “${esc(q)}”</h1><span class="k-count">${all.length}</span></div><p class="k-sub">Conversations, library items and agents.</p>`
+    :`<h1 class="k-h1">Search</h1><p class="k-sub">Use the search field at the top of any page.</p>`;
+  const body=!q?'':all.length?`<div class="k-toolbar"><div class="k-chips">${['All',...groups].filter(c=>n(c)).map(c=>`<button class="k-chip${chip===c?' on':''}" data-gschip="${c}">${c} (${n(c)})</button>`).join('')}</div></div>${sections}`
+    :`<div class="k-empty"><p class="k-empty__title">No results for “${esc(q)}”</p><p>Check the spelling or try fewer words.</p></div>`;
+  return headHTML(q?'Search results':'Search')+`<div class="k-scroll"><div class="k-wrap" style="max-width:51.25rem">
+  <div class="k-pagehead"><div>${head}</div></div>
+  ${body}
   </div></div>`;
 }
 
@@ -2741,11 +2828,10 @@ function canvasHTML(){
 function sidebarHTML(){
   const item=(id,icn,label,extra='')=>`<a class="k-navitem${S.page===id?' on':''}" data-nav="${id}" title="${label}">${ic(icn)}<span class="k-navlbl">${label}</span>${extra}</a>`;
   return `
-  <div class="k-brand"><img src="${LOGO}" alt="CHOC"><span class="k-brand__name">Kinetic<span class="k-brand__client">CHOC</span></span>
+  <div class="k-brand"><button class="k-brand__home" data-nav-first="1" title="Home" aria-label="Kinetic home"><img src="${LOGO}" alt="CHOC"><span class="k-brand__name">Kinetic<span class="k-brand__client">CHOC</span></span></button>
     <button class="k-iconbtn k-brand__toggle" data-side-toggle="1" title="${S.sideMin?'Expand sidebar':'Collapse sidebar'}" aria-label="${S.sideMin?'Expand sidebar':'Collapse sidebar'}" aria-expanded="${S.sideMin?'false':'true'}">${ic(S.sideMin?'panel-left-open':'panel-left-close')}</button></div>
   <button class="k-newchat" data-nav-new="1" title="New chat">${ic('plus')}<span class="k-navlbl">New chat</span></button>
   <nav style="display:contents">
-    ${item('search','search','Search','<span class="kbd">⌘K</span>')}
     ${item('conversations','message-square','Conversations')}
   </nav>
   <div class="k-navsec">Workspace</div>
@@ -2763,6 +2849,10 @@ function sidebarHTML(){
     ${S.thread.length?`<button class="k-navlink${S.page==='home'?' on':''}" data-open="current">${ic('message-square')}<span>${esc(S.threadTitle)}</span></button>`:''}
     ${S.lastThread?`<button class="k-navlink" data-open="last">${ic('message-square')}<span>${esc(S.lastThread.title)}</span></button>`:''}
     ${(!S.thread.length&&!S.lastThread)?'<p class="k-navempty">No conversations yet.</p>':''}
+  </section>
+  <section>
+    <div class="k-navsec">Recent searches</div>
+    ${S.search.recent.length?S.search.recent.map(r=>`<button class="k-navlink${S.page==='search'&&r.toLowerCase()===S.search.q.toLowerCase()?' on':''}" data-gsq="${esc(r)}" title="${esc(r)}">${ic('search')}<span>${esc(r)}</span></button>`).join(''):'<p class="k-navempty">Your searches show up here.</p>'}
   </section>
   <div class="k-navfoot">
     <button class="k-userbtn" data-act="Account menu is mocked in this prototype"><span class="k-avatar">AM</span><span class="k-who"><span>Anton Malashkevych</span><small>$0.00 this month</small></span></button>
@@ -2792,6 +2882,8 @@ function panelHTML(){
 
 /* ============ render ============ */
 function render(){
+  /* keep the header search usable while the page re-renders (for example while an answer streams) */
+  const _gs=gsNoRestore?null:(()=>{const f=el('gsearch');return f&&document.activeElement===f?{v:f.value,a:f.selectionStart,b:f.selectionEnd}:null})();gsNoRestore=false;
   const _prevChat=(el('chatScroll')||{}).scrollTop||0;
   const _pgs=S.keepScroll?[...document.querySelectorAll('#page .k-scroll')].map(n=>n.scrollTop):null;
   const _keep=S.keepScroll?{chat:(el('chatScroll')||{}).scrollTop,panel:(document.querySelector('#panel .k-scroll')||{}).scrollTop}:null;S.keepScroll=false;
@@ -2803,6 +2895,7 @@ function render(){
   else if(S.page==='agents')pg.innerHTML=agentsHTML();
   else if(S.page==='conversations')pg.innerHTML=conversationsHTML();
   else if(S.page==='search')pg.innerHTML=searchHTML();
+  if(_gs){const f=el('gsearch');if(f){f.value=_gs.v;f.focus();try{f.setSelectionRange(_gs.a,_gs.b)}catch(e){}gsOpen()}}
   if(_pgs)document.querySelectorAll('#page .k-scroll').forEach((n,i)=>{if(_pgs[i]!=null)n.scrollTop=_pgs[i]});
   const panel=el('panel');
   panel.classList.toggle('open',S.panelOpen);
@@ -2903,6 +2996,10 @@ document.addEventListener('click',e=>{
     S.keepScroll=true;render();
     if(focus)requestAnimationFrame(()=>{const f=el('src-'+focus);if(f)f.scrollIntoView({block:'nearest'})});
     return}
+  if(b.dataset.gsq!=null){runSearch(b.dataset.gsq);return}
+  if(b.dataset.gschip){S.search.chip=b.dataset.gschip;S.keepScroll=true;render();return}
+  if(b.dataset.gsask){const q=b.dataset.gsask;newChat();S.page='home';S.panelOpen=false;S.returnPage=null;render();send(q);return}
+  if(b.dataset.gsagent){openAgent(b.dataset.gsagent);return}
   if(b.dataset.navFirst){newChat();S.page='home';S.panelOpen=false;S.returnPage=null;render();return}
   if(b.dataset.nav){S.page=b.dataset.nav;S.returnPage=null;render();return}
   if(b.dataset.navNew){newChat();S.page='home';S.panelOpen=false;S.returnPage=null;render();return}
@@ -2932,9 +3029,10 @@ document.addEventListener('click',e=>{
   if(b.classList.contains('csend')){const ta=b.closest('.k-composer').querySelector('.cinput');send(ta.value);return}
 });
 document.addEventListener('keydown',e=>{
+  if(e.target.id==='gsearch'){if(e.key==='Enter'){e.preventDefault();runSearch(e.target.value)}else if(e.key==='Escape'){gsClose();e.target.blur()}else if(e.key==='ArrowDown'){const f=document.querySelector('.k-gsdrop button');if(f){e.preventDefault();f.focus()}}return}
   if(e.key==='Enter'&&e.target.id==='cereFind'){e.preventDefault();const q=e.target.value.trim();if(q)cerePost({cmd:'find',q});return}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='j'){e.preventDefault();S.panelOpen=!S.panelOpen;render()}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();S.page='search';render()}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const f=el('gsearch');if(f){f.focus();f.select()}}
   if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.classList&&e.target.classList.contains('fbtext')){e.preventDefault();submitFb(+e.target.dataset.mi);return}
   if(e.key==='Escape'&&S.fbOpen!=null){S.fbWrite=false;S.fbOpen=null;S.keepScroll=true;render();return}
   if(e.key==='Escape'){if(S.modeOpen){S.modeOpen=false;S.keepScroll=true;render()}else if(S.panelOpen){S.panelOpen=false;render()}}
