@@ -950,6 +950,18 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 .k-search .cere-find:focus-visible,:root[data-theme="light"]:not([data-variant="grey"]) .k-search .cere-find:focus-visible{outline:none;box-shadow:none}
 @container (max-width:760px){.cere-findw{max-width:none}}
 
+/* sidebar collapse: the toggle next to the logo folds the sidebar into an icon rail */
+.k-nav{transition:width .18s ease}
+.k-nav.min{width:3.5rem;padding-left:.5rem;padding-right:.5rem;overflow-x:hidden}
+.k-nav.min .k-brand{justify-content:center;padding-left:0;padding-right:0}
+.k-nav.min .k-brand img,.k-nav.min .k-brand__name,.k-nav.min .k-navlbl,.k-nav.min .kbd,.k-nav.min section,.k-nav.min .k-who,.k-nav.min .k-navfoot__tools{display:none}
+.k-nav.min .k-brand__toggle{margin-left:0}
+.k-nav.min .k-newchat,.k-nav.min .k-navitem{justify-content:center;padding-left:0;padding-right:0}
+.k-nav.min .k-navsec{height:1px;margin:.5rem .5rem;padding:0;background:var(--k-line-2);font-size:0;overflow:hidden}
+.k-nav.min .k-navfoot{justify-content:center;padding-left:0;padding-right:0}
+.k-nav.min .k-userbtn{flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){.k-nav{transition:none}}
+
 /* brand line under the page header: orange to magenta to violet, 3px. The one element taken from the "Platform UI Concept v4" (2026-12-08). Nothing else in the palette changes */
 :root[data-theme="light"]:not([data-variant="grey"]) .k-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,#FF5100,#D13392,#9E77ED);pointer-events:none}
 </style>
@@ -1977,6 +1989,7 @@ const IC={
  'sun':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
  'moon':'<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
  'panel-left-close':'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+ 'panel-left-open':'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
  'plus':'<path d="M5 12h14"/><path d="M12 5v14"/>',
  'minus':'<path d="M5 12h14"/>',
  'message-square':'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -2646,11 +2659,11 @@ function canvasHTML(){
 
 /* ============ sidebar (Option 1 restructure, exact components) ============ */
 function sidebarHTML(){
-  const item=(id,icn,label,extra='')=>`<a class="k-navitem${S.page===id?' on':''}" data-nav="${id}">${ic(icn)}${label}${extra}</a>`;
+  const item=(id,icn,label,extra='')=>`<a class="k-navitem${S.page===id?' on':''}" data-nav="${id}" title="${label}">${ic(icn)}<span class="k-navlbl">${label}</span>${extra}</a>`;
   return `
   <div class="k-brand"><img src="${LOGO}" alt="CHOC"><span class="k-brand__name">Kinetic<span class="k-brand__client">CHOC</span></span>
-    <button class="k-iconbtn k-brand__toggle" data-act="Collapse is mocked in this prototype">${ic('panel-left-close')}</button></div>
-  <button class="k-newchat" data-nav-new="1">${ic('plus')}New chat</button>
+    <button class="k-iconbtn k-brand__toggle" data-side-toggle="1" title="${S.sideMin?'Expand sidebar':'Collapse sidebar'}" aria-label="${S.sideMin?'Expand sidebar':'Collapse sidebar'}" aria-expanded="${S.sideMin?'false':'true'}">${ic(S.sideMin?'panel-left-open':'panel-left-close')}</button></div>
+  <button class="k-newchat" data-nav-new="1" title="New chat">${ic('plus')}<span class="k-navlbl">New chat</span></button>
   <nav style="display:contents">
     ${item('search','search','Search','<span class="kbd">⌘K</span>')}
     ${item('conversations','message-square','Conversations')}
@@ -2702,7 +2715,7 @@ function render(){
   const _prevChat=(el('chatScroll')||{}).scrollTop||0;
   const _pgs=S.keepScroll?[...document.querySelectorAll('#page .k-scroll')].map(n=>n.scrollTop):null;
   const _keep=S.keepScroll?{chat:(el('chatScroll')||{}).scrollTop,panel:(document.querySelector('#panel .k-scroll')||{}).scrollTop}:null;S.keepScroll=false;
-  el('sidebar').innerHTML=sidebarHTML();
+  el('sidebar').innerHTML=sidebarHTML();el('sidebar').classList.toggle('min',!!S.sideMin);
   const pg=el('page');pg.classList.toggle('is-cere',S.page==='cerebrum');
   if(S.page==='home')pg.innerHTML=fullChatHTML();
   else if(S.page==='library')pg.innerHTML=libraryHTML();
@@ -2833,6 +2846,7 @@ document.addEventListener('click',e=>{
   if(b.id==='cereReset'){const f=el('cereFind');if(f)f.value='';cerePost({cmd:'reset'});return}
   if(b.id==='cereFs'){const r=el('cereRoot');if(document.fullscreenElement){document.exitFullscreen()}else if(r&&r.requestFullscreen){r.requestFullscreen().catch(()=>toast('Full screen is not available in this browser view'))}else toast('Full screen is not available in this browser view');return}
   if(b.dataset.convchip){S.convChip=b.dataset.convchip;render();return}
+  if(b.dataset.sideToggle){S.sideMin=!S.sideMin;el('sidebar').classList.toggle('min',S.sideMin);b.innerHTML=ic(S.sideMin?'panel-left-open':'panel-left-close');const t=S.sideMin?'Expand sidebar':'Collapse sidebar';b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-expanded',S.sideMin?'false':'true');return}
   if(b.dataset.act){toast(b.dataset.act);return}
   if(b.classList.contains('cstop')){const m=[...S.thread].reverse().find(x=>x.role==='run'&&!x.done);if(m){m.stopped=true;m.done=true;m.end=Date.now();clearInterval(m.timer);S.streaming=false;render();focusComposer()}return}
   if(b.classList.contains('csend')){const ta=b.closest('.k-composer').querySelector('.cinput');send(ta.value);return}
