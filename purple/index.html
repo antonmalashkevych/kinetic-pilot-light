@@ -1055,10 +1055,16 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 :root[data-theme="light"]:not([data-variant="grey"]) .k-home__sub{font-size:16px;text-align:center;max-width:none;margin:0 0 1.75rem;color:#51607A}
 /* Header search (2026-12-08): field in the header on every page, full results page, recent searches on focus */
 .k-headl,.k-headr{display:flex;align-items:center;gap:.75rem;min-width:0}
-/* left zone ends where the chat column begins: 50% of the header minus half the 51.25rem column, its padding and the gap */
-.k-headl{flex:0 0 auto;min-width:calc(50% - 24.875rem)}
-.k-headr{flex:1 1 0;justify-content:flex-end}
-.k-gs{position:relative;flex:0 1 26rem;min-width:11rem}
+/* three columns: the middle one is exactly the chat column (51.25rem minus its 1.5rem side padding), so the search field has the same width and edges as the chat input */
+.k-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(11rem,48.25rem) minmax(max-content,1fr);column-gap:0;container-type:inline-size}
+.k-headl{justify-content:flex-start;overflow:hidden;padding-right:.75rem}
+.k-headr{justify-content:flex-end;padding-left:.75rem}
+.k-headr .askkinetic kbd{display:none}
+@container (min-width:1220px){.k-headr .askkinetic kbd{display:inline}}
+@container (max-width:1150px){.k-headr .askkinetic .lbl{display:none}}
+@container (max-width:760px){.k-headl{visibility:hidden}}
+.k-crumbs{min-width:0}.k-crumbs ol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-gs{position:relative;min-width:0;width:100%}
 .k-gs .k-search{display:flex;width:100%;min-width:0}
 .k-gs .k-search kbd{font:inherit;font-size:.6875rem;color:var(--k-muted);flex:none}
 .k-gs input::-webkit-search-cancel-button{display:none}
@@ -2610,7 +2616,8 @@ function headHTML(crumb,showAsk=true){
   const dock=S.returnPage&&S.page==='home'&&S.thread.length?`<button class="k-btn" id="dockBtn">${ic('minimize-2')}Dock to panel</button>`:'';
   const gs=`<div class="k-gs"><label class="k-search">${ic('search')}<input id="gsearch" type="search" autocomplete="off" placeholder="Search conversations, library and agents" aria-label="Search conversations, library and agents" value="${S.page==='search'?esc(S.search.q):''}"><kbd>⌘K</kbd></label></div>`;
   const crumbs=`<nav class="k-crumbs"><ol><li><a data-nav="home" data-nav-first="1">Kinetic</a></li><li>/</li><li class="cur">${crumb}</li></ol></nav>`;
-  if(showAsk)return `<div class="k-head"><div class="k-headl"><button class="k-btn askkinetic" id="askkineticBtn">${S.thread.length?'<span class="dot"></span>':ic('message-square')}Ask Kinetic <kbd>⌘J</kbd></button>${crumbs}</div>${gs}<div class="k-headr"><button class="k-btn k-themebtn" id="themeBtn" data-theme-toggle="1" title="${curTheme()==='light'?'Switch to dark theme':'Switch to light theme'}" aria-label="Toggle theme">${ic(curTheme()==='light'?'moon':'sun')}</button></div></div>`;
+  const askBtn=`<button class="k-btn askkinetic" id="askkineticBtn" title="Ask Kinetic (⌘J)" aria-label="Ask Kinetic">${S.thread.length?'<span class="dot"></span>':ic('message-square')}<span class="lbl">Ask Kinetic</span> <kbd>⌘J</kbd></button>`;
+  if(showAsk)return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${askBtn}<button class="k-btn k-themebtn" id="themeBtn" data-theme-toggle="1" title="${curTheme()==='light'?'Switch to dark theme':'Switch to light theme'}" aria-label="Toggle theme">${ic(curTheme()==='light'?'moon':'sun')}</button></div></div>`;
   return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${dock}<button class="k-btn k-themebtn" id="themeBtn" data-theme-toggle="1" title="${curTheme()==='light'?'Switch to dark theme':'Switch to light theme'}" aria-label="Toggle theme">${ic(curTheme()==='light'?'moon':'sun')}</button></div></div>`;
 }
 
