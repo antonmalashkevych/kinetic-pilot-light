@@ -1094,6 +1094,25 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 :root[data-theme="light"]:not([data-variant="grey"]) .phist__all{color:#37017C!important}
 .pempty{padding:2.5rem 1rem;text-align:center;font-size:.8125rem;color:var(--k-muted)}
 .pempty b{display:block;color:var(--k-ink);font-weight:600;margin-bottom:.25rem}
+/* v2: Home is the centred chat. Thread bar, Home history, centred history list, transitions */
+.hbar{flex:none;padding:.75rem 1.5rem 0}
+.hbar__in{max-width:48.25rem;margin:0 auto;display:flex;align-items:center;gap:.25rem;min-height:2.5rem;padding:0 .25rem .5rem .5rem;border-bottom:1px solid var(--k-line)}
+.hbar__in>.k-i:first-child{color:var(--k-accent-ink);flex:none;margin-right:.25rem}
+.hbar__title{flex:1;min-width:0;font-size:.8125rem;font-weight:600;color:var(--k-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .k-iconbtn.on{background:var(--k-accent-soft);color:var(--k-accent-ink)}
+:root[data-theme="light"]:not([data-variant="grey"]) .hbar .k-iconbtn.on{background:#E0D3F4;color:#37017C}
+.k-home--thread{padding-top:1.25rem}
+.hhist{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:51.25rem;margin:0 auto;padding:0 1.5rem}
+.hhist .phist__bar{padding:.75rem .25rem .5rem}
+.hhist .phist__scroll{padding:0 0 1.5rem}
+.k-home__grp{font-size:.75rem;color:var(--k-muted);margin:1rem 0 .375rem}
+.k-home__recent h2+.k-home__grp{margin-top:.25rem}
+.k-home__note{font-size:.8125rem;color:var(--k-muted);margin:0 0 .25rem}
+.k-home__all{display:inline-flex;align-items:center;gap:.375rem;margin-top:.5rem;font-size:.8125rem;font-weight:600;color:var(--k-accent-ink)}
+:root[data-theme="light"]:not([data-variant="grey"]) .k-home__all{color:#37017C}
+.k-ghost{position:absolute;top:0;left:0;z-index:1;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;background:var(--k-bg)}
+.k-anim-up{position:relative;z-index:2}
+.chatcol.k-anim-up{background:var(--k-bg)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
 
@@ -2186,14 +2205,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 /* ============ state ============ */
 const S={
   page:'home',            // home | conversations | library | cerebrum | agents | search
-  panelOpen:true,         // chat right: open by default on every page
-  expanded:false,         // conversation expanded to the page area
-  pHist:null,             // null | 'all' - history list in the panel
+  panelOpen:true,         // chat right: open by default on every page except Home (Home shows the chat in the centre, never the panel)
+  pHist:null,             // null | 'all' - history list (in the panel, or in the centre on Home)
   thread:[],
   threadTitle:'New conversation',
   chips:[],
   streaming:false,
-  returnPage:null,
+  returnPage:null,        // page to go back to when the canvas was opened from the panel on another page
   libSeg:'tree', libChip:'All', cereTab:'Kinetic graph', cereGroup:'Lobe', cereEdit:false, cereFs:false, cereMeta:'7,452 neurons · 32 kinds · 17,036 synapses', agentsTab:'My agents', convChip:'All',
   mode:'Precise', modeOpen:false, modeWhere:'main', canvas:null, fbOpen:null, fbWrite:false, keepScroll:false,
   search:{q:'',chip:'All',recent:[]}
@@ -2578,8 +2596,9 @@ function runHTML(m){
     <div class="skh">Finding</div><div class="sk" style="width:80%"></div><div class="sk" style="width:82%"></div><div class="sk" style="width:58%"></div>`;
   return `<div class="runcard" style="--shd:-${Date.now()%1800}ms"><div class="runhead"><span class="kmark">K</span>${header}<span class="time">${t}</span></div>${bar}${line}${steps}${skel}</div>`;
 }
-function homeComposer(){return S.page==='home'&&!S.expanded}
-function composerRoot(){return S.panelOpen&&!homeComposer()?document.getElementById('panel'):document.getElementById('page')}
+function homeComposer(){return S.page==='home'}
+function panelShown(){return S.panelOpen&&S.page!=='home'} /* the panel never shows on Home */
+function composerRoot(){return panelShown()?document.getElementById('panel'):document.getElementById('page')}
 function focusComposer(){
   const root=composerRoot();
   if(!root)return;
@@ -2611,6 +2630,11 @@ function msgHTML(m){
   </div>`;
 }
 
+function recentConvsHTML(){ /* Home history rows: current conversation (if any) and the previous one */
+  const row=(k,t,st,cur)=>`<button class="k-conv" data-open="${k}">${ic('message-square')}<span class="t">${esc(t)}</span><span class="st">${st}</span><time>Just now</time></button>`;
+  const rows=(S.thread.length?row('current',S.threadTitle,S.streaming?'Running':'Done',true):'')+(S.lastThread?row('last',S.lastThread.title,'Done'):'');
+  return rows||`<p class="k-home__note">No conversations yet. Ask something.</p>`;
+}
 function greetHTML(){const h=new Date().getHours();return (h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Anton'}
 function homeHTML(greet){
   if(!greet&&S.thread.length){ /* full-screen thread view */
@@ -2624,20 +2648,22 @@ function homeHTML(greet){
     <div class="k-home__prompts">${PROMPTS.map(p=>`<button class="k-home__prompt" data-fup="${esc(p.q)}">${esc(p.q)}<small>${esc(p.t)}</small></button>`).join('')}</div>
     <button class="k-home__guide" data-act="The prompt guide is mocked in this prototype">${ic('book-open')}Browse prompt guide</button>
     <section class="k-home__recent"><h2>Pick up where you left off</h2>
-      ${S.lastThread?`<button class="k-conv" data-open="last">${ic('message-square')}<span class="t">${esc(S.lastThread.title)}</span><span class="st">Done</span><time>Just now</time></button>`
-      :`<div class="k-empty"><p class="k-empty__title">Nothing here yet. Ask something.</p></div>`}
+      <div class="k-home__grp">Pinned</div>
+      <p class="k-home__note">Pin a conversation to keep it here.</p>
+      <div class="k-home__grp">Recent</div>
+      ${recentConvsHTML()}
+      <button class="k-home__all" data-nav="conversations">${ic('list')}<span>All conversations</span>${ic('chevron-right')}</button>
     </section>
   </div>`;
 }
 
 /* ============ exact page replicas ============ */
 function headHTML(crumb,showAsk=true){
-  const dock=S.expanded&&S.page==='home'?`<button class="k-btn" id="dockBtn">${ic('minimize-2')}Dock to panel</button>`:'';
   const gs=`<div class="k-gs"><label class="k-search">${ic('search')}<input id="gsearch" type="search" autocomplete="off" placeholder="Search conversations, library and agents" aria-label="Search conversations, library and agents" value="${S.page==='search'?esc(S.search.q):''}"><kbd>⌘K</kbd></label></div>`;
   const crumbs=`<nav class="k-crumbs"><ol><li><a data-nav="home" data-nav-first="1">Kinetic</a></li><li>/</li><li class="cur">${crumb}</li></ol></nav>`;
   const askBtn=`<button class="k-btn askkinetic" id="askkineticBtn" title="Ask Kinetic (⌘J)" aria-label="Ask Kinetic">${S.thread.length?'<span class="dot"></span>':ic('message-square')}<span class="lbl">Ask Kinetic</span> <kbd>⌘J</kbd></button>`;
-  if(showAsk)return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${askBtn}</div></div>`;
-  return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${dock}</div></div>`;
+  /* Home: the right slot stays empty (the chat is the page itself) */
+  return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${showAsk&&S.page!=='home'?askBtn:''}</div></div>`;
 }
 
 function libraryHTML(){
@@ -2806,16 +2832,21 @@ function searchHTML(){
   </div></div>`;
 }
 
-function homePageHTML(){ /* Home with the chat on the right: greeting, prompts and composer stay; the composer sends into the right panel */
-  return `<div class="chatwrap">${headHTML('Home')}<div class="k-scroll" id="chatScroll">${homeHTML(true)}</div></div>`;
+function homePageHTML(){ /* empty Home: greeting, composer, prompts, history */
+  return `<div class="chatwrap">${headHTML('Home',false)}<div class="k-scroll" id="chatScroll">${homeHTML(true)}</div></div>`;
 }
-function fullChatHTML(){
-  const crumb=S.thread.length?esc(S.threadTitle):'New chat';
-  return `<div class="chatwrap">${headHTML(crumb,false)}
-    <div style="display:flex;flex:1;min-height:0">
-      <div style="flex:1;min-width:0;display:flex;flex-direction:column">
-        <div class="k-scroll" id="chatScroll">${homeHTML()}</div>
-        ${S.thread.length?`<div class="chatfoot"><div class="inner">${composerHTML('main')}${hintHTML()}</div></div>`:''}
+function homeBarHTML(){ /* slim bar above the centred thread: title, New chat, History */
+  return `<div class="hbar"><div class="hbar__in">${ic('message-square')}<span class="hbar__title" title="${esc(S.threadTitle)}">${esc(S.threadTitle)}</span>
+    <button class="k-iconbtn" id="homeNew" title="New chat" aria-label="New chat">${ic('plus')}</button>
+    <button class="k-iconbtn${S.pHist?' on':''}" id="homeHist" title="History" aria-label="History" aria-pressed="${S.pHist?'true':'false'}">${ic('history')}</button></div></div>`;
+}
+function fullChatHTML(){ /* Home with a conversation: the thread is the centred main column, the Home composer pinned under it, canvas on the right */
+  return `<div class="chatwrap">${headHTML('Home',false)}
+    <div class="chatrow" style="display:flex;flex:1;min-height:0">
+      <div class="chatcol" style="flex:1;min-width:0;display:flex;flex-direction:column">
+        ${homeBarHTML()}
+        ${S.pHist?`<div class="hhist">${histListHTML()}</div>`:`<div class="k-scroll" id="chatScroll">${homeHTML()}</div>
+        <div class="chatfoot"><div class="inner">${composerHTML('main')}${hintHTML()}</div></div>`}
       </div>
       ${S.canvas?canvasHTML():''}
     </div>
@@ -2860,7 +2891,7 @@ function setPopHTML(){ /* Settings menu: one item, Theme */
 }
 function setMenu(open){S.setOpen=open;el('sidebar').innerHTML=sidebarHTML()}
 function sidebarHTML(){
-  const item=(id,icn,label,extra='')=>`<a class="k-navitem${S.page===id&&!(id==='home'&&S.expanded)?' on':''}" data-nav="${id}" title="${label}">${ic(icn)}<span class="k-navlbl">${label}</span>${extra}</a>`;
+  const item=(id,icn,label,extra='')=>`<a class="k-navitem${S.page===id?' on':''}" data-nav="${id}" title="${label}">${ic(icn)}<span class="k-navlbl">${label}</span>${extra}</a>`;
   return `
   <div class="k-brand"><button class="k-brand__home" data-nav-first="1" title="Home" aria-label="Kinetic home"><img src="${LOGO}" alt="CHOC"><span class="k-brand__name">Kinetic<span class="k-brand__client">CHOC</span></span></button>
     <button class="k-iconbtn k-brand__toggle" data-side-toggle="1" title="${S.sideMin?'Expand sidebar':'Collapse sidebar'}" aria-label="${S.sideMin?'Expand sidebar':'Collapse sidebar'}" aria-expanded="${S.sideMin?'false':'true'}">${ic(S.sideMin?'panel-left-open':'panel-left-close')}</button></div>
@@ -2889,7 +2920,7 @@ function sidebarHTML(){
 /* ============ panel ============ */
 function chatOptHead(){ /* New chat + History in the panel header */
   const t=`${ic('message-square')}<span class="title">${esc(S.thread.length?S.threadTitle:'Ask Kinetic')}</span>`;
-  const ex=`<button class="k-iconbtn" id="pExpand" title="Expand to full screen">${ic('maximize-2')}</button><button class="k-iconbtn" id="pClose" title="Close">${ic('x')}</button>`;
+  const ex=`<button class="k-iconbtn" id="pExpand" title="Continue on Home" aria-label="Continue on Home">${ic('maximize-2')}</button><button class="k-iconbtn" id="pClose" title="Close">${ic('x')}</button>`;
   return `<div class="panelhead">${t}<button class="k-iconbtn" id="pNew" title="New chat">${ic('plus')}</button><button class="k-iconbtn${S.pHist?' on':''}" id="pHist" title="History" aria-pressed="${S.pHist?'true':'false'}">${ic('history')}</button>${ex}</div>`;
 }
 function convBodyHTML(){
@@ -2922,10 +2953,15 @@ function panelHTML(){
   return chatOptHead()+(S.pHist?histListHTML():convBodyHTML());
 }
 
-function go(page){if(S.expanded){S.expanded=false;S.panelOpen=true}if(page==='conversations')S.pHist=null;S.page=page;S.returnPage=null;render()}
+function go(page){
+  if(page!==S.page)S.pHist=null;
+  if(S.page==='home'&&page!=='home'){S.canvas=null;if(S.thread.length)S.panelOpen=true} /* leaving Home: the canvas closes, a running conversation moves into the panel */
+  S.page=page;S.returnPage=null;render();
+}
 
 /* ============ render ============ */
 function render(){
+  if(ANIM.busy){ANIM.pending=true;return} /* a canvas transition is running: render once it ends */
   /* keep the header search usable while the page re-renders (for example while an answer streams) */
   const _gs=gsNoRestore?null:(()=>{const f=el('gsearch');return f&&document.activeElement===f?{v:f.value,a:f.selectionStart,b:f.selectionEnd}:null})();gsNoRestore=false;
   const _prevChat=(el('chatScroll')||{}).scrollTop||0;
@@ -2933,7 +2969,7 @@ function render(){
   const _keep=S.keepScroll?{chat:(el('chatScroll')||{}).scrollTop,panel:(document.querySelector('#panel .k-scroll')||{}).scrollTop}:null;S.keepScroll=false;
   el('sidebar').innerHTML=sidebarHTML();el('sidebar').classList.toggle('min',!!S.sideMin);
   const pg=el('page');pg.classList.toggle('is-cere',S.page==='cerebrum');
-  if(S.page==='home')pg.innerHTML=S.expanded?fullChatHTML():homePageHTML();
+  if(S.page==='home')pg.innerHTML=S.thread.length?fullChatHTML():homePageHTML();
   else if(S.page==='library')pg.innerHTML=libraryHTML();
   else if(S.page==='cerebrum'){if(el('cereRoot')){pg.querySelector('.k-head').outerHTML=headHTML('Cerebrum');cereSync()}else{pg.innerHTML=cerebrumHTML();cereMount()}}
   else if(S.page==='agents')pg.innerHTML=agentsHTML();
@@ -2942,9 +2978,9 @@ function render(){
   if(_gs){const f=el('gsearch');if(f){f.value=_gs.v;f.focus();try{f.setSelectionRange(_gs.a,_gs.b)}catch(e){}gsOpen()}}
   if(_pgs)document.querySelectorAll('#page .k-scroll').forEach((n,i)=>{if(_pgs[i]!=null)n.scrollTop=_pgs[i]});
   const panel=el('panel');
-  panel.classList.toggle('open',S.panelOpen);
-  panel.innerHTML=S.panelOpen?panelHTML():'';
-  if(S.panelOpen&&!S.thread.length&&!S.chips.length){const c=pageCtx();if(c){S.chips=[c];panel.innerHTML=panelHTML()}}
+  panel.classList.toggle('open',panelShown());
+  panel.innerHTML=panelShown()?panelHTML():'';
+  if(panelShown()&&!S.thread.length&&!S.chips.length){const c=pageCtx();if(c){S.chips=[c];panel.innerHTML=panelHTML()}}
   for(const sc of document.querySelectorAll('#panel .k-scroll, #chatScroll')){
     const isChat=sc.id==='chatScroll';
     const v=_keep&&(isChat?_keep.chat:_keep.panel);
@@ -2966,7 +3002,7 @@ function render(){
 function send(text){
   text=(text||'').trim();
   if(!text||S.streaming)return;
-  S.pHist=null;if(!S.expanded&&!S.panelOpen)S.panelOpen=true;
+  S.pHist=null;if(S.page!=='home'&&!S.panelOpen)S.panelOpen=true;
   if(!S.thread.length)S.threadTitle=text.length>46?text.slice(0,44)+'…':text;
   S.thread.push({role:'user',text});
   const ans=/129|N770|CARC|RARC|drug/i.test(text)?CANNED.gap:/deni|payer/i.test(text)?CANNED.denied:/cash|goal/i.test(text)?CANNED.cash:CANNED.generic;
@@ -2995,9 +3031,88 @@ function send(text){
     render();
   },250);
 }
+/* ============ canvas transitions (FLIP: measure, change, animate transform + opacity) ============ */
+const ANIM={busy:false,pending:false,ms:350,ease:'cubic-bezier(.2,.8,.2,1)'}; /* 350ms ease-out */
+function reduceMotion(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function msgsLeft(){const m=el('mainMsgs')||document.querySelector('#page .hhist');return m?m.getBoundingClientRect().left:null}
+function animRun(list,done){ /* list: [element, keyframes]; all run together */
+  ANIM.busy=true;
+  const anims=list.filter(x=>x[0]).map(([n,k])=>n.animate(k,{duration:ANIM.ms,easing:ANIM.ease,fill:'both'}));
+  let ended=false;
+  const end=()=>{if(ended)return;ended=true;anims.forEach(a=>a.cancel());done&&done();ANIM.busy=false;if(ANIM.pending){ANIM.pending=false;render()}};
+  Promise.all(anims.map(a=>a.finished)).then(end,end);setTimeout(end,ANIM.ms+250);
+}
+function canvasGhost(){ /* lifts the open canvas out of the page so it can slide out while the page re-renders */
+  const cv=document.querySelector('#page .canvas');if(!cv)return null;
+  const r=cv.getBoundingClientRect(),g=document.createElement('div');
+  g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:60;pointer-events:none;display:flex`;
+  cv.style.width='100%';cv.style.maxWidth='none';cv.style.minWidth='0';g.appendChild(cv);document.body.appendChild(g);return g;
+}
+function openCanvas(c){ /* Report, Dashboard, Sources: always beside the centred chat on Home */
+  if(ANIM.busy||reduceMotion()){
+    if(S.page!=='home'){S.returnPage=S.page;S.pHist=null;S.page='home'}
+    S.canvas=c;S.keepScroll=true;if(ANIM.busy)ANIM.pending=true;else render();return;
+  }
+  const pg=el('page'),panel=el('panel');
+  if(S.page!=='home'){
+    /* from the panel on another page: page content slides left and fades, chat slides from the panel to the centre, canvas slides in from the right */
+    const pr=pg.getBoundingClientRect();
+    const from=panelShown()?panel.getBoundingClientRect().left:pr.right;
+    const ghost=document.createElement('div');ghost.className='k-ghost';ghost.style.width=pr.width+'px';ghost.style.height=pr.height+'px';
+    while(pg.firstChild)ghost.appendChild(pg.firstChild);
+    S.returnPage=S.page;S.pHist=null;S.page='home';S.canvas=c;
+    panel.style.transition='none';render();pg.appendChild(ghost);
+    const col=pg.querySelector('.chatcol'),cv=pg.querySelector('.canvas'),to=msgsLeft();
+    col.classList.add('k-anim-up');if(cv){cv.classList.add('k-anim-up');cv.style.zIndex=3}
+    animRun([
+      [ghost,[{transform:'none',opacity:1},{transform:'translateX(-48px)',opacity:0}]],
+      [col,[{transform:`translateX(${from-to}px)`},{transform:'none'}]],
+      [cv,[{transform:'translateX(100%)'},{transform:'none'}]]
+    ],()=>{ghost.remove();col.classList.remove('k-anim-up');if(cv){cv.classList.remove('k-anim-up');cv.style.zIndex=''}panel.style.transition=''});
+    return;
+  }
+  /* already on Home: the canvas slides in, the centred chat glides to its new centre (no jump) */
+  const had=!!S.canvas,from=msgsLeft();
+  S.canvas=c;S.keepScroll=true;render();
+  if(had)return;
+  const col=pg.querySelector('.chatcol'),cv=pg.querySelector('.canvas'),to=msgsLeft();
+  animRun([
+    [col,from!=null&&to!=null?[{transform:`translateX(${from-to}px)`},{transform:'none'}]:null],
+    [cv,[{transform:'translateX(100%)'},{transform:'none'}]]
+  ].filter(x=>x[1]));
+}
+function closeCanvas(){ /* opened from another page: go back there with the chat in the panel (the reverse of openCanvas) */
+  const back=S.returnPage;
+  if(ANIM.busy||reduceMotion()){
+    S.canvas=null;
+    if(back){S.page=back;S.returnPage=null;S.panelOpen=true}else S.keepScroll=true;
+    if(ANIM.busy)ANIM.pending=true;else render();return;
+  }
+  const pg=el('page'),panel=el('panel'),from=msgsLeft(),g=canvasGhost();
+  const out=g?[g,[{transform:'none'},{transform:'translateX(100%)'}]]:[null];
+  S.canvas=null;
+  if(back){
+    S.page=back;S.returnPage=null;S.panelOpen=true;
+    panel.style.transition='none';render();
+    const to=panel.getBoundingClientRect().left;
+    panel.classList.add('k-anim-up');panel.style.zIndex=3;
+    animRun([
+      out,
+      [panel,from!=null?[{transform:`translateX(${from-to}px)`},{transform:'none'}]:[{opacity:0},{opacity:1}]],
+      [pg,[{transform:'translateX(-48px)',opacity:0},{transform:'none',opacity:1}]]
+    ],()=>{if(g)g.remove();panel.classList.remove('k-anim-up');panel.style.zIndex='';panel.style.transition='';if(S.page==='agents'&&typeof agDrawNow==='function')agDrawNow()});
+    return;
+  }
+  S.keepScroll=true;render();
+  const col=pg.querySelector('.chatcol'),to=msgsLeft();
+  animRun([
+    out,
+    [col,from!=null&&to!=null?[{transform:`translateX(${from-to}px)`},{transform:'none'}]:null]
+  ].filter(x=>x[1]),()=>{if(g)g.remove()});
+}
 function newChat(){S.follow=true;
   if(S.thread.length)S.lastThread={title:S.threadTitle,thread:S.thread};
-  S.thread=[];S.threadTitle='New conversation';S.canvas=null;S.chips=S.panelOpen&&pageCtx()?[pageCtx()]:[];
+  S.thread=[];S.threadTitle='New conversation';S.canvas=null;S.returnPage=null;S.chips=panelShown()&&pageCtx()?[pageCtx()]:[];
 }
 function openLast(){S.follow=true;
   if(!S.lastThread)return;
@@ -3039,28 +3154,26 @@ document.addEventListener('click',e=>{
   if(b.dataset.cite||b.dataset.sources){
     const host=b.closest('[data-mi]');const a=host?(S.thread[+host.dataset.mi]||{}).answer:(S.canvas&&S.canvas.answer);if(!a)return;
     const focus=b.dataset.cite?+b.dataset.cite:null;
-    if(!focus&&S.canvas&&S.canvas.type==='sources'&&S.canvas.answer===a){S.canvas=null}
-    else{S.canvas={type:'sources',answer:a,focus,q:S.threadTitle};if(!S.expanded){S.returnPage=S.page;S.panelOpen=false;S.expanded=true}S.page='home'}
-    S.keepScroll=true;render();
+    if(!focus&&S.canvas&&S.canvas.type==='sources'&&S.canvas.answer===a){closeCanvas();return}
+    openCanvas({type:'sources',answer:a,focus,q:S.threadTitle});
     if(focus)requestAnimationFrame(()=>{const f=el('src-'+focus);if(f)f.scrollIntoView({block:'nearest'})});
     return}
   if(b.dataset.gsq!=null){runSearch(b.dataset.gsq);return}
   if(b.dataset.gschip){S.search.chip=b.dataset.gschip;S.keepScroll=true;render();return}
-  if(b.dataset.gsask){const q=b.dataset.gsask;newChat();S.pHist=null;if(!S.expanded)S.panelOpen=true;render();send(q);return}
+  if(b.dataset.gsask){const q=b.dataset.gsask;newChat();S.pHist=null;if(S.page!=='home')S.panelOpen=true;render();send(q);return}
   if(b.dataset.gsagent){openAgent(b.dataset.gsagent);return}
   if(b.dataset.navFirst){go('home');return}
   if(b.dataset.nav){go(b.dataset.nav);return}
-  if(b.dataset.navNew){newChat();S.pHist=null;if(!S.expanded)S.panelOpen=true;render();focusComposer();return}
+  if(b.dataset.navNew){newChat();S.pHist=null;if(S.page!=='home')S.panelOpen=true;render();focusComposer();return}
   if(b.id==='askkineticBtn'){S.panelOpen=!S.panelOpen;render();return}
-  if(b.id==='pHist'){S.pHist=S.pHist?null:'all';S.keepScroll=true;render();return}
+  if(b.id==='pHist'||b.id==='homeHist'){S.pHist=S.pHist?null:'all';S.keepScroll=true;render();return}
   if(b.id==='pHistBack'){S.pHist=null;render();return}
   if(b.id==='pClose'){S.panelOpen=false;render();return}
-  if(b.id==='pNew'){newChat();S.pHist=null;render();focusComposer();return}
-  if(b.id==='pExpand'){S.returnPage=S.page;S.panelOpen=false;S.expanded=true;S.pHist=null;S.page='home';render();return}
-  if(b.id==='dockBtn'){S.page=S.returnPage||'home';S.returnPage=null;S.expanded=false;S.panelOpen=true;render();return}
-  if(b.dataset.canvas){const last=[...S.thread].reverse().find(x=>x.role==='kinetic');const uq=[...S.thread].reverse().find(x=>x.role==='user');S.canvas={type:b.dataset.canvas,q:uq?uq.text:S.threadTitle,answer:last?last.answer:CANNED.generic};if(!S.expanded){S.returnPage=S.page;S.panelOpen=false;S.expanded=true}S.page='home';render();return}
-  if(b.id==='cvClose'){S.canvas=null;render();return}
-  if(b.dataset.open){if(b.dataset.open==='last')openLast();S.pHist=null;if(!S.expanded)S.panelOpen=true;render();return}
+  if(b.id==='pNew'||b.id==='homeNew'){newChat();S.pHist=null;render();focusComposer();return}
+  if(b.id==='pExpand'){go('home');return} /* Expand = continue on Home, conversation centred */
+  if(b.dataset.canvas){const last=[...S.thread].reverse().find(x=>x.role==='kinetic');const uq=[...S.thread].reverse().find(x=>x.role==='user');openCanvas({type:b.dataset.canvas,q:uq?uq.text:S.threadTitle,answer:last?last.answer:CANNED.generic});return}
+  if(b.id==='cvClose'){closeCanvas();return}
+  if(b.dataset.open){if(b.dataset.open==='last')openLast();S.pHist=null;if(S.page!=='home')S.panelOpen=true;render();return}
   if(b.dataset.runtoggle!=null){const m=S.thread[+b.dataset.runtoggle];if(m){m.expanded=!m.expanded;S.keepScroll=true;render()}return}
   if(b.dataset.runstop!=null){const m=S.thread[+b.dataset.runstop];if(m){m.stopped=true;m.done=true;m.end=Date.now();clearInterval(m.timer);S.streaming=false;render();focusComposer()}return}
   if(b.dataset.fup){send(b.dataset.fup);return}
@@ -3082,11 +3195,11 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&S.setOpen){setMenu(false);const sb=document.querySelector('[data-setmenu]');if(sb)sb.focus();return}
   if(e.target.id==='gsearch'){if(e.key==='Enter'){e.preventDefault();runSearch(e.target.value)}else if(e.key==='Escape'){gsClose();e.target.blur()}else if(e.key==='ArrowDown'){const f=document.querySelector('.k-gsdrop button');if(f){e.preventDefault();f.focus()}}return}
   if(e.key==='Enter'&&e.target.id==='cereFind'){e.preventDefault();const q=e.target.value.trim();if(q)cerePost({cmd:'find',q});return}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='j'){e.preventDefault();S.panelOpen=!S.panelOpen;render()}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='j'){e.preventDefault();if(S.page==='home'){focusComposer();return}S.panelOpen=!S.panelOpen;render()} /* no panel on Home: focus the Home composer */
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const f=el('gsearch');if(f){f.focus();f.select()}}
   if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.classList&&e.target.classList.contains('fbtext')){e.preventDefault();submitFb(+e.target.dataset.mi);return}
   if(e.key==='Escape'&&S.fbOpen!=null){S.fbWrite=false;S.fbOpen=null;S.keepScroll=true;render();return}
-  if(e.key==='Escape'){if(S.modeOpen){S.modeOpen=false;S.keepScroll=true;render()}else if(S.panelOpen){S.panelOpen=false;render()}}
+  if(e.key==='Escape'){if(S.modeOpen){S.modeOpen=false;S.keepScroll=true;render()}else if(panelShown()){S.panelOpen=false;render()}}
   if(e.key==='Enter'&&!e.shiftKey&&e.target.classList&&e.target.classList.contains('cinput')){e.preventDefault();send(e.target.value)}
 });
 window.addEventListener('resize',()=>{if(el('trace'))drawTrace()});

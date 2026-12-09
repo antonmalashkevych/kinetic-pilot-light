@@ -18,22 +18,36 @@ How the new file is built (so you read the right CSS):
 - Ignore every `[data-variant="grey"]` rule. There is no UI to reach that variant.
 - All data in both files is mocked demo data.
 
+## Changes in v2
+
+What changed since the first handoff. Everything not listed here is the same.
+
+- **Home is the chat.** Asking on Home shows the conversation centred, as the main column. The Home composer stays pinned under the thread. Answers use the full column width (48.25rem), not the 400px panel (4.3).
+- **No panel on Home.** The right panel is hidden on Home, always. On every other page it works as before: right, 400px, open by default (4.2).
+- **No Ask Kinetic on Home.** The header right slot is empty on Home. On other pages Ask Kinetic still toggles the panel (4.4).
+- **Thread bar on Home.** A slim bar above the centred thread: conversation title, New chat, History. History opens the conversation list in the centre (4.3).
+- **Home history.** "Pick up where you left off" is now the real history: Pinned, Recent, "All conversations" (4.3).
+- **One conversation everywhere.** The same conversation shows centred on Home and in the panel on other pages (4.2).
+- **Expand = continue on Home.** The panel Expand button goes to Home with the conversation centred. The separate expanded chat mode and its "Dock to panel" button are gone (4.2).
+- **Animated canvas transition.** Open as report, Create dashboard and Sources from the panel on another page now animate into Home (chat centre + canvas right) in 350ms. Closing the canvas reverses it and returns to that page with the chat in the panel. Instant with reduced motion (4.7).
+- Screenshots updated: `after-home`, `after-home-answer`, `after-history`, `after-library-chat`, `after-sources`. New: `after-home-thread-bar`, `after-report-transition-1..3`, `after-agents-report`.
+
 ## 2. Summary of changes
 
 | Area | Before (baseline) | After (handoff) |
 |---|---|---|
 | Theme | Dark only | Light (purple) by default; dark reachable from Settings but not updated (section 12) |
-| Chat panel position | Left of the page, closed by default | Right of the page, 400px, open by default on every page |
-| Chat controls | New chat, Conversations, Pinned, Recent in the left sidebar | New chat and History in the chat panel header; Pinned and Recent live in the History view |
+| Chat panel position | Left of the page, closed by default | Right of the page, 400px, open by default on every page except Home. Home shows the chat centred |
+| Chat controls | New chat, Conversations, Pinned, Recent in the left sidebar | New chat and History in the chat panel header, and in the thread bar on Home; Pinned and Recent live in the History view and on empty Home |
 | Left sidebar | Logo, New chat, Search, Conversations, Workspace (3), Pinned, Recent, foot with History/Help/Settings | Logo (Home link), Home, Workspace (3), Recent searches, foot with Help/Settings |
-| Header | Ask Ana button + breadcrumb, left aligned | Breadcrumb left, global search middle, Ask Kinetic right |
+| Header | Ask Ana button + breadcrumb, left aligned | Breadcrumb left, global search middle, Ask Kinetic right (not on Home) |
 | Search | Sidebar item opening a Search page with a big field | Search field in every header, dropdown with recent searches, full results page |
 | Settings | Mocked toast | Settings menu with Theme: Light / Dark |
 | Sidebar collapse | Mocked toast | Works: folds to a 56px icon rail |
 | Client logo | 3 places: sidebar, Home identity, every answer header | 1 place: sidebar top left |
 | Client name | Sidebar, Home identity, hints, prototype bar, Cerebrum, filter values | Sidebar top left only |
 | Naming | "Ask Ana", "Ana chat panel", "Ana prototype" | "Ask Kinetic", "Kinetic chat panel"; no Ana anywhere |
-| Home | Logo + "Kinetic for CHOC", "What do you want to know?", long subtitle; thread opened full screen | Greeting ("Good afternoon, Anton"), "Ask anything about your data"; composer sends into the right panel |
+| Home | Logo + "Kinetic for CHOC", "What do you want to know?", long subtitle; thread opened full screen | Greeting ("Good afternoon, Anton"), "Ask anything about your data", history; the conversation shows centred on Home with a thread bar |
 | Primary colour | Orange gradient #EE6D0B to #D35B00, black label | Solid deep purple #37017C, white label |
 | Gradients | One orange button gradient | Brand gradient #FF5100 to #D13392 to #9E77ED: 3px header line plus selection bars |
 | Fonts | Inter (UI), Chakra Petch (display), JetBrains Mono / system mono | IBM Plex Sans everywhere, IBM Plex Mono for mono |
@@ -49,8 +63,9 @@ How the new file is built (so you read the right CSS):
 ### 3.1 Chat on the right, modules on the left
 - Layout is now `sidebar | page | chat panel` (`#app > #sidebar, #stage > #page, #panel`). Baseline was `sidebar | panel | page`.
 - The left sidebar holds only program modules (Home, Analytical library, Cerebrum, Agents) plus Recent searches.
-- Chat controls moved into the chat panel header: New chat (+) and History. Pinned and Recent moved into the History view inside the panel.
-- The panel is open by default (`S.panelOpen:true`). Details in section 4.2.
+- Exception: Home. On Home the chat is the page itself, centred, and the panel is hidden (4.3).
+- Chat controls moved into the chat panel header: New chat (+) and History. On Home they sit in the thread bar. Pinned and Recent moved into the History view and the empty Home.
+- The panel is open by default on every page except Home (`S.panelOpen:true`, shown only when `S.page!=='home'`). Details in section 4.2.
 - Screenshots: `docs/before-library-chat.png` / `docs/after-library-chat.png`, `docs/after-history.png`.
 
 ### 3.2 One client logo and client name, top left only
@@ -101,12 +116,13 @@ Collapsed rail (toggle next to the logo):
 ### 4.2 Chat panel (right)
 
 - `#panel`, width 400px when open, 0 when closed, width transition .22s ease. Background #FBFAFE, left border 1px #EEEBF5 (no border when closed), shadow `0 0 1.25rem rgba(13,32,58,.08)`.
-- Open by default on every page. Stays open while you move between pages.
+- Never shown on Home (`panelShown()` = `S.panelOpen && S.page!=='home'`). On Home the conversation is centred (4.3).
+- Open by default on every other page. Stays open while you move between those pages.
 - Header (`.panelhead`, 56px, padding 0 12px, bottom border #EEEBF5), in order:
   1. Chat icon (message-square, #37017C) + title: conversation title, or "Ask Kinetic" when empty. 13px/600, ellipsis.
   2. New chat (`plus`).
   3. History (`history`), a toggle. Pressed: background #E0D3F4, icon #37017C, `aria-pressed="true"`.
-  4. Expand to full screen (`maximize-2`).
+  4. Expand (`maximize-2`, title "Continue on Home").
   5. Close (`x`).
 - History view (replaces the conversation inside the panel):
   - Bar: back arrow ("Back to conversation") + "History".
@@ -114,22 +130,42 @@ Collapsed rail (toggle next to the logo):
   - "Recent" - current conversation (marked selected) and the previous one; "No conversations yet." when empty.
   - "All conversations" link (list icon, chevron, #37017C, 600) opens the Conversations page.
   - Opening a conversation closes History and shows it in the panel.
-- Empty panel on Home: centred note "Ask Kinetic" / "Ask from Home. The conversation shows here." No composer (the Home composer is the input).
-- Empty panel on other pages: composer (placeholder "Ask about this view, or anything in your revenue cycle"), "Grounded in your data and the RCM ontology", two prompt cards, and a removable page-context chip (for example "Analytical library · All items"). No chip on Search.
-- With a conversation: thread + composer pinned at the bottom (except on Home, where the Home composer stays the input).
-- Expand: the conversation fills the page area (`fullChatHTML`), the panel closes, the breadcrumb shows the conversation title, and the header right slot shows "Dock to panel" (`minimize-2`). No sidebar item is highlighted. Dock returns to the page you came from with the panel open. Clicking any sidebar item also docks.
-- Open as report, Create dashboard, N sources and citation chips open the canvas (Report, Dashboard or Sources) beside the expanded conversation, same as Expand. Close (x) on the canvas returns to the expanded chat.
+- Empty panel: composer (placeholder "Ask about this view, or anything in your revenue cycle"), "Grounded in your data and the RCM ontology", two prompt cards, and a removable page-context chip (for example "Analytical library · All items"). No chip on Search.
+- With a conversation: thread + composer pinned at the bottom.
+- One conversation everywhere: the conversation in the panel is the same one Home shows centred.
+  - Panel -> Home (sidebar Home, logo or breadcrumb "Kinetic"): the conversation shows centred on Home.
+  - Home -> another page: the conversation shows in the panel. If the panel was closed and a conversation exists, it opens.
+- Expand = continue on Home: goes to Home with the conversation centred, breadcrumb "Kinetic / Home", Home active in the sidebar. There is no separate expanded mode and no "Dock to panel" button. To get the panel back, go to any other page.
+- Open as report, Create dashboard, N sources and citation chips open the canvas (Report, Dashboard or Sources) on Home, beside the centred chat. From the panel this is animated (4.7). Close (x) on the canvas returns to the page you came from with the chat in the panel.
 - Header button "Ask Kinetic" toggles the panel (section 4.4).
-- Keyboard: ⌘J / Ctrl+J toggles the panel. Esc closes, in this order: the Settings menu, the feedback popover, the answer-style popover, then the panel.
+- Keyboard: ⌘J / Ctrl+J toggles the panel; on Home it focuses the Home composer instead. Esc closes, in this order: the Settings menu, the feedback popover, the answer-style popover, then the panel (not on Home).
 - Screens 900px wide or less: sidebar hidden, panel `min(400px,88vw)`, canvas full screen (unchanged rule, now with `inset:0` since the prototype bar is gone).
 
 ### 4.3 Home
 
-- The Home page is no longer a chat page. It keeps greeting, composer, prompts and recent work; answers go to the right panel.
-- Breadcrumb "Kinetic / Home" (baseline showed "New chat").
-- Content, top to bottom: title (greeting by local time: "Good morning" before 12:00, "Good afternoon" before 18:00, else "Good evening", then ", " and the user's first name), subtitle "Ask anything about your data", composer, hint row, 6 prompt cards, "Browse prompt guide", "Pick up where you left off".
-- Sending from the Home composer (or a prompt card) opens the panel if closed and streams the answer there. There is only one composer on screen: the panel has none while you are on Home.
-- After an answer, the Home composer placeholder becomes "Ask a follow-up. Period, population and metrics carry over." and it keeps focus.
+Home is the chat. The conversation is the centrepiece, in the centre. No right panel on Home.
+
+- Breadcrumb "Kinetic / Home" (baseline showed "New chat"), also with a conversation running.
+- Header right slot is empty (no Ask Kinetic). Search and breadcrumb keep their places.
+
+Empty Home (`docs/after-home.png`), top to bottom:
+- Title: greeting by local time ("Good morning" before 12:00, "Good afternoon" before 18:00, else "Good evening", then ", " and the user's first name).
+- Subtitle "Ask anything about your data", composer, hint row, 6 prompt cards, "Browse prompt guide".
+- "Pick up where you left off" is the history:
+  - "Pinned" (12px, #51607A) - "Pin a conversation to keep it here." (13px, #51607A, pinning is mocked).
+  - "Recent" - conversation rows (`.k-conv`: icon, title, status pill, time): the current conversation if any, then the previous one. Empty: "No conversations yet. Ask something."
+  - "All conversations" link (list icon, chevron, 13px/600, #37017C) opens the Conversations page.
+  - Clicking a row opens that conversation centred on Home.
+
+Home with a conversation (`docs/after-home-answer.png`, `docs/after-home-thread-bar.png`):
+- Sending from the Home composer or a prompt card shows the conversation centred, as the main column. Answers stream there.
+- Column: max 51.25rem with 1.5rem side padding, so the content is 48.25rem wide, same edges as the header search. Answers use the full column width.
+- Thread bar (`.hbar`) above the thread, inside the column: 48.25rem max, min height 40px, bottom border 1px #EEEBF5.
+  - Message-square icon (#37017C) + conversation title (13px/600, #0D203A, ellipsis).
+  - New chat (`plus`, 32px icon button): Home goes back to its empty state (greeting, composer, prompts, history). The conversation moves to Recent.
+  - History (`history`, toggle, pressed #E0D3F4 / #37017C): shows the conversation list in the centre column (back arrow + "History", Pinned, Recent, All conversations; same content as the panel History). Back arrow or History again returns to the thread.
+- The Home composer is pinned under the thread (`.chatfoot`), like a normal chat. Placeholder after an answer: "Ask a follow-up. Period, population and metrics carry over." It keeps focus.
+- Canvas (Report, Dashboard, Sources) opens on the right, the chat stays centred in the remaining width. The thread keeps its scroll position. The canvas slides in from the right and the column glides to its new centre (4.7).
 - Removed: logo + "Kinetic for / CHOC" identity block, "What do you want to know?", the two-sentence subtitle.
 
 ### 4.4 Header
@@ -138,9 +174,9 @@ Collapsed rail (toggle next to the logo):
 - Three-column grid: `minmax(0,1fr) | minmax(11rem,48.25rem) | minmax(max-content,1fr)`.
   - Left: breadcrumb "Kinetic / <page>" (13px, #51607A, current page #0D203A). "Kinetic" goes to Home.
   - Middle: search field (section 4.5). 48.25rem max is exactly the chat column, so the field has the same width and edges as the Home composer.
-  - Right: "Ask Kinetic" button, or "Dock to panel" in the expanded chat.
+  - Right: "Ask Kinetic" button on every page except Home. Empty on Home.
 - Container rules (on the header's own width): Ask Kinetic label hidden below 1150px (icon only), ⌘J hint shown only at 1220px and up, whole breadcrumb hidden below 760px.
-- Measured: at 1440 with the panel open the header is 804px wide, the breadcrumb column gets 0px and Ask Kinetic is icon-only. With the panel closed: columns 192 / 772 / 192, breadcrumb and label visible, ⌘J hint hidden.
+- Measured: at 1440 with the panel open the header is 804px wide, the breadcrumb column gets 0px and Ask Kinetic is icon-only. With the panel closed: columns 192 / 772 / 192, breadcrumb and label visible, ⌘J hint hidden. Home at 1440: breadcrumb and search visible, right slot empty.
 - Ask Kinetic button: secondary style, message-square icon, or a 7px purple dot (#37017C, no glow) once a conversation exists. `title="Ask Kinetic (⌘J)"`.
 
 ### 4.5 Header search and results
@@ -170,6 +206,32 @@ Collapsed rail (toggle next to the logo):
 - Menu: 13rem wide, right-aligned to the Settings button, opens above it, fully inside the viewport. Screenshot: `docs/after-settings-theme.png`.
 - User/account button, Help: unchanged, still mocked toasts.
 
+### 4.7 Canvas transitions
+
+Where the combined view lives: Home (centred chat + canvas right). The canvas only exists on Home. Leaving Home through the sidebar closes it.
+
+From the panel on another page (for example Agents), Open as report / Create dashboard / Sources:
+1. The page content slides 48px left and fades out.
+2. The chat slides from the panel position into the centre column.
+3. The canvas slides in from the right (`translateX(100%)` to 0) into the right slot.
+- All three run together: 350ms, ease-out `cubic-bezier(.2,.8,.2,1)`. Frames: `docs/after-report-transition-1.png` to `-3.png`. End state: `docs/after-agents-report.png`.
+- The page lands on Home: breadcrumb "Kinetic / Home", Home active in the sidebar.
+
+Closing the canvas (x) when it was opened from another page reverses it, same duration and easing:
+- Canvas slides out to the right, the chat slides from the centre back into the panel, the page content comes back in from 48px left with a fade.
+- You land on the page you came from (`S.returnPage`) with the panel open.
+- Toggling Sources off with its own button counts as closing.
+
+On Home (canvas opened from the centred chat):
+- Canvas slides in from the right, the chat column glides from its old centre to the new one. Closing reverses it. No scroll jump.
+- Switching between Report, Dashboard and Sources while one is open: no animation.
+
+How it is built (FLIP):
+- Measure the first position (panel left edge, or thread left edge), change state and render once, measure the last position, then animate only `transform` and `opacity` from first to last with the Web Animations API. No width animations.
+- The old page is lifted into an absolutely positioned layer (`.k-ghost`) for the exit, then removed. The panel width transition is switched off during the change, so there is no layout flash.
+- Renders that arrive during the 350ms (for example a streaming answer) wait and run once the transition ends.
+- `prefers-reduced-motion: reduce`: no animation, the layout changes instantly.
+
 ## 5. Branding and naming
 
 Logo:
@@ -182,7 +244,7 @@ Client name ("CHOC") only in `.k-brand__client`, top left. Removed or replaced:
 | Place | Before | After |
 |---|---|---|
 | Home identity | Logo + "Kinetic for CHOC" | Removed |
-| Composer hint (Home and expanded chat) | "Grounded in **CHOC** data and the RCM ontology" | "Grounded in your data and the RCM ontology" |
+| Composer hint (Home) | "Grounded in **CHOC** data and the RCM ontology" | "Grounded in your data and the RCM ontology" |
 | Panel empty state note | "Grounded in CHOC data and the RCM ontology" | "Grounded in your data and the RCM ontology" |
 | Answer header | Logo + "Kinetic" | "Kinetic" only |
 | Prototype bar | "Kinetic · CHOC replica with the unified chat UX" | Bar removed |
@@ -297,7 +359,7 @@ Brand gradient (light only): `#FF5100 -> #D13392 -> #9E77ED`, three stops at eve
 
 | Where | Direction | Geometry |
 |---|---|---|
-| Line under every page header (`.k-head::after`), including Cerebrum and the expanded chat | 90deg, left to right | 3px tall, full header width, bottom -1px |
+| Line under every page header (`.k-head::after`), including Cerebrum and Home with a conversation | 90deg, left to right | 3px tall, full header width, bottom -1px |
 | Active sidebar item | 180deg, top to bottom | 3px bar on the left edge, full item height, over #E0D3F4 |
 | Active library rail item | 180deg | Same 3px left bar over #E0D3F4 |
 | Active tab (`.k-tab.on`) | 90deg | 3px bottom border via `border-image ... 1` |
@@ -380,7 +442,7 @@ Primary button (`.k-btn--primary`, also the panel New chat style):
 - Hover: #4A1596 (fill and border). Pressed: #2B0161.
 - Disabled: background and border #E0D3F4, label #6B5A8E, opacity 1.
 
-Secondary button (`.k-btn`, for example New folder, Ask Kinetic, Open as report, Dock to panel):
+Secondary button (`.k-btn`, for example New folder, Ask Kinetic, Open as report):
 - Rest: #FFFFFF, 1px border #37017C, label #37017C 600 13px, 32px, padding 0 14px, radius 6px.
 - Hover: background #F1EBFA. Pressed: background rgba(15,23,42,.10), border rgba(30,41,59,.55). Disabled: opacity .45.
 
@@ -419,7 +481,7 @@ Menus and popovers (answer style, Settings): #FFFFFF, 1px #E5E1EE, radius 10px, 
 
 Tooltips (confidence, citation, feedback): `--k-raised` #FFFFFF, 1px #E5E1EE, radius 10px (feedback 12px), `--k-shadow-float`. Agent map tooltip: rgba(255,255,255,.96), border rgba(30,41,59,.22), shadow 0 8px 24px rgba(15,23,42,.18).
 
-Toggled icon buttons: panel History pressed #E0D3F4 / #37017C. Thumbs up/down given: icon #37017C on rgba(55,1,124,.06).
+Toggled icon buttons: History pressed (panel and Home thread bar) #E0D3F4 / #37017C. Thumbs up/down given: icon #37017C on rgba(55,1,124,.06).
 
 Context chip in the composer: icon #37017C. Answer-style button icon #37017C.
 
@@ -434,13 +496,16 @@ Toast: #FFFFFF, 1px #E5E1EE, radius 8px, `--k-shadow-float`.
 ## 11. Page by page (only what changed)
 
 ### Home
-`docs/before-home.png` / `docs/after-home.png`
-- See 4.3. Active nav item "Home".
+`docs/before-home.png` / `docs/after-home.png`, `docs/after-home-answer.png`, `docs/after-home-thread-bar.png`, `docs/after-history.png`
+- See 4.3. Active nav item "Home". No chat panel, no Ask Kinetic.
 - Prompt cards white, radius 12px, border #E5E1EE, text #51607A. "Browse prompt guide" link #37017C.
+- "Pick up where you left off": Pinned, Recent (conversation rows), "All conversations".
+- With a conversation: thread bar + centred thread + pinned composer.
 
 ### Chat thread and answer card
 `docs/before-home-answer.png` / `docs/after-home-answer.png`
-- The thread lives in the right panel (400px). Answer text wraps to the panel width; the action bar wraps to three rows.
+- On Home the thread is centred and answers use the full 48.25rem column; the action bar fits on one or two rows.
+- On other pages the thread lives in the right panel (400px). Answer text wraps to the panel width; the action bar wraps to three rows (`docs/after-library-chat.png`).
 - Answer header: "Kinetic" + confidence pill, no logo.
 - Section headings ("Derivation", "Operands") keep the 3px bar on the left, now #37017C.
 - Action buttons (Open as report, Create dashboard, Add to library, Subscribe, Pin) use the secondary style.
@@ -450,12 +515,12 @@ Toast: #FFFFFF, 1px #E5E1EE, radius 8px, `--k-shadow-float`.
 
 ### Sources pane
 `docs/before-sources.png` / `docs/after-sources.png`
-- Opens beside the expanded conversation (header shows "Dock to panel"), as in 4.2.
+- Opens on Home beside the centred conversation, as in 4.2 and 4.7.
 - Sources icon tile purple; summary bar segments: Certified #22663A, Governed #2A3A52. "Trace in Cerebrum" is a secondary button.
 - Summary card and items radius 12px. Filter `code` values sit on #FFFFFF (`--k-raised`), so they read as plain mono text.
 
 ### Canvas (Report, Dashboard)
-- Same trigger and placement as Sources. Export PDF and Copy link are secondary buttons. "Cerebrum governed" badge uses `--k-ok`. Report title and sections 700. No other changes found.
+- Same trigger and placement as Sources. From another page it animates in (4.7, `docs/after-report-transition-1..3.png`, `docs/after-agents-report.png`). Export PDF and Copy link are secondary buttons. "Cerebrum governed" badge uses `--k-ok`. Report title and sections 700. No other changes found.
 
 ### Analytical library
 `docs/before-library-chat.png` / `docs/after-library-chat.png`
@@ -504,7 +569,10 @@ Known issues and limits in the prototype:
 - **Settings and Help are not reachable when the sidebar is collapsed** (the foot tools are hidden in the rail).
 - **The logo is hidden in the collapsed rail.**
 - Mocked: account menu, Help, pinning, prompt guide, voice input, folders, library items, Table view on Conversations, grounding and provenance rows, Subscribe, Export PDF, live dashboard tiles, opening source data, non-graph Cerebrum tabs.
-- The Ask Kinetic header button stays visible while the panel is open (icon only at 1440) and closes the panel when clicked. Confirm with Anton if that is intended.
+- The Ask Kinetic header button stays visible while the panel is open (icon only at 1440) and closes the panel when clicked. Confirm with Anton if that is intended. It is not shown on Home.
+- The page-context chip in the composer stays as set when the conversation started, also on Home and on other pages (for example "Agents" on Home after Open as report from Agents).
+- Going from Cerebrum to the canvas and back reloads the Cerebrum stage (it shows its loading state again).
+- Recent keeps the current and the previous conversation only (mocked).
 - Pre-existing in both files, unchanged: on the Cerebrum stage the "Cerebrum" crumb overlaps the gesture hint line; on the fleet map the "Charges" station label touches the legend.
 - Logo ink filter is #0F172A while body ink is #0D203A (tiny mismatch).
 
@@ -514,7 +582,8 @@ Open question for Anton:
 ## 13. Acceptance checklist
 
 Layout
-- [ ] Order is sidebar | page | chat panel. The panel is on the right, 400px, open by default on every page.
+- [ ] Order is sidebar | page | chat panel. The panel is on the right, 400px, open by default on every page except Home.
+- [ ] Home never shows the panel.
 - [ ] Sidebar items, in order: brand (Home link) + collapse toggle, Home, "Workspace", Analytical library, Cerebrum, Agents, "Recent searches", foot (user, Help, Settings).
 - [ ] No New chat, Search, Conversations, Pinned or Recent in the sidebar. No History icon in the foot.
 - [ ] Collapse toggle folds the sidebar to a 56px rail and back.
@@ -523,14 +592,26 @@ Layout
 Chat panel
 - [ ] Header order: icon + title ("Ask Kinetic" when empty), New chat, History (toggle), Expand, Close.
 - [ ] History view: back arrow, Pinned, Recent, "All conversations" link to the Conversations page.
-- [ ] On Home, the Home composer sends into the panel and the panel has no composer of its own.
-- [ ] On other pages, the empty panel shows composer, grounding note, two prompts and the page-context chip.
-- [ ] Expand fills the page area with the conversation; "Dock to panel" returns to the previous page with the panel open.
-- [ ] Report, Dashboard and Sources open beside the expanded conversation.
-- [ ] ⌘J / Ctrl+J toggles the panel; Esc closes it.
+- [ ] The empty panel shows composer, grounding note, two prompts and the page-context chip.
+- [ ] Expand goes to Home with the conversation centred. No "Dock to panel" anywhere.
+- [ ] One conversation: Home -> Agents -> Home keeps the same conversation, centred on Home and in the panel on Agents.
+- [ ] ⌘J / Ctrl+J toggles the panel (on Home it focuses the composer); Esc closes it.
+
+Home chat
+- [ ] Asking on Home (composer or prompt card) shows the conversation centred; the composer is pinned under it.
+- [ ] Answers use the full 48.25rem column.
+- [ ] Thread bar: title, New chat (back to empty Home), History (list in the centre).
+- [ ] Empty Home: "Pick up where you left off" with Pinned, Recent and "All conversations".
+
+Canvas
+- [ ] Report, Dashboard and Sources open on Home beside the centred chat.
+- [ ] From the panel on another page: page content out left, chat panel to centre, canvas in from the right, together, 350ms ease-out, transform and opacity only.
+- [ ] Closing the canvas reverses it and returns to that page with the chat in the panel.
+- [ ] On Home the canvas opens without a scroll jump.
+- [ ] With `prefers-reduced-motion: reduce` all of the above is instant.
 
 Header and search
-- [ ] Header: breadcrumb left, search middle (max 48.25rem, same edges as the Home composer), Ask Kinetic right.
+- [ ] Header: breadcrumb left, search middle (max 48.25rem, same edges as the Home composer), Ask Kinetic right. No Ask Kinetic on Home.
 - [ ] 3px gradient line #FF5100 -> #D13392 -> #9E77ED under every header.
 - [ ] ⌘K / Ctrl+K focuses the header search. The dropdown shows Search for, Recent searches, Try searching.
 - [ ] Enter opens the results page with chips per group and grouped rows; the query appears under Recent searches in the sidebar.
@@ -558,6 +639,7 @@ Colour and shape
 
 Pages
 - [ ] Home: greeting by time of day + "Ask anything about your data", 32px/700 centred.
+- [ ] Home with a conversation: breadcrumb stays "Kinetic / Home", header right slot empty.
 - [ ] Cerebrum stage renders light; Scope shows a "Client" hemisphere.
 - [ ] Agents fleet map is the flat light version with the gradient-ring "KINETIC" hub.
 - [ ] Agent settings use the custom select, not a native one.
@@ -567,14 +649,17 @@ Pages
 | Screen | Before | After |
 |---|---|---|
 | Home | `docs/before-home.png` | `docs/after-home.png` |
-| Home with an answer | `docs/before-home-answer.png` | `docs/after-home-answer.png` |
-| Sources pane | `docs/before-sources.png` | `docs/after-sources.png` |
+| Home with an answer (centred) | `docs/before-home-answer.png` | `docs/after-home-answer.png` |
+| Home thread bar | - | `docs/after-home-thread-bar.png` |
+| Sources pane (Home) | `docs/before-sources.png` | `docs/after-sources.png` |
 | Analytical library with chat | `docs/before-library-chat.png` | `docs/after-library-chat.png` |
 | Cerebrum | `docs/before-cerebrum.png` | `docs/after-cerebrum.png` |
 | Agents | `docs/before-agents.png` | `docs/after-agents.png` |
 | Conversations | `docs/before-conversations.png` | `docs/after-conversations.png` |
-| History in the panel | - | `docs/after-history.png` |
+| History on Home (centre) | - | `docs/after-history.png` |
+| Report transition from Agents, frames 1-3 | - | `docs/after-report-transition-1.png`, `-2.png`, `-3.png` |
+| Report opened from Agents (end state) | - | `docs/after-agents-report.png` |
 | Search results | - | `docs/after-search.png` |
 | Settings theme menu | - | `docs/after-settings-theme.png` |
 
-All at 1440 x 900, captured in headless Chrome. Agent run states and counts on the Agents page change over time (demo timers), so counts differ between screenshots.
+All at 1440 x 900 (thread bar: 1204 x 200 crop), captured in headless Chrome. Transition frames are taken at 15%, 35% and 65% of the animation. Agent run states and counts on the Agents page change over time (demo timers), so counts differ between screenshots.
