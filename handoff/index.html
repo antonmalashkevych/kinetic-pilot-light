@@ -2597,7 +2597,8 @@ function runHTML(m){
   return `<div class="runcard" style="--shd:-${Date.now()%1800}ms"><div class="runhead"><span class="kmark">K</span>${header}<span class="time">${t}</span></div>${bar}${line}${steps}${skel}</div>`;
 }
 function homeComposer(){return S.page==='home'}
-function panelShown(){return S.panelOpen&&S.page!=='home'} /* the panel never shows on Home */
+function noPanelPage(){return S.page==='home'||S.page==='conversations'} /* Home is the chat, Conversations is the chat list: no panel on either */
+function panelShown(){return S.panelOpen&&!noPanelPage()}
 function composerRoot(){return panelShown()?document.getElementById('panel'):document.getElementById('page')}
 function focusComposer(){
   const root=composerRoot();
@@ -2663,7 +2664,7 @@ function headHTML(crumb,showAsk=true){
   const crumbs=`<nav class="k-crumbs"><ol><li><a data-nav="home" data-nav-first="1">Kinetic</a></li><li>/</li><li class="cur">${crumb}</li></ol></nav>`;
   const askBtn=`<button class="k-btn askkinetic" id="askkineticBtn" title="Ask Kinetic (⌘J)" aria-label="Ask Kinetic">${S.thread.length?'<span class="dot"></span>':ic('message-square')}<span class="lbl">Ask Kinetic</span> <kbd>⌘J</kbd></button>`;
   /* Home: the right slot stays empty (the chat is the page itself) */
-  return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${showAsk&&S.page!=='home'?askBtn:''}</div></div>`;
+  return `<div class="k-head"><div class="k-headl">${crumbs}</div>${gs}<div class="k-headr">${showAsk&&!noPanelPage()?askBtn:''}</div></div>`;
 }
 
 function libraryHTML(){
@@ -3160,11 +3161,11 @@ document.addEventListener('click',e=>{
     return}
   if(b.dataset.gsq!=null){runSearch(b.dataset.gsq);return}
   if(b.dataset.gschip){S.search.chip=b.dataset.gschip;S.keepScroll=true;render();return}
-  if(b.dataset.gsask){const q=b.dataset.gsask;newChat();S.pHist=null;if(S.page!=='home')S.panelOpen=true;render();send(q);return}
+  if(b.dataset.gsask){const q=b.dataset.gsask;newChat();go('home');send(q);return} /* conversation rows open centred on Home */
   if(b.dataset.gsagent){openAgent(b.dataset.gsagent);return}
   if(b.dataset.navFirst){go('home');return}
   if(b.dataset.nav){go(b.dataset.nav);return}
-  if(b.dataset.navNew){newChat();S.pHist=null;if(S.page!=='home')S.panelOpen=true;render();focusComposer();return}
+  if(b.dataset.navNew){newChat();go('home');focusComposer();return} /* New chat from the Conversations page: empty Home */
   if(b.id==='askkineticBtn'){S.panelOpen=!S.panelOpen;render();return}
   if(b.id==='pHist'||b.id==='homeHist'){S.pHist=S.pHist?null:'all';S.keepScroll=true;render();return}
   if(b.id==='pHistBack'){S.pHist=null;render();return}
@@ -3173,7 +3174,7 @@ document.addEventListener('click',e=>{
   if(b.id==='pExpand'){go('home');return} /* Expand = continue on Home, conversation centred */
   if(b.dataset.canvas){const last=[...S.thread].reverse().find(x=>x.role==='kinetic');const uq=[...S.thread].reverse().find(x=>x.role==='user');openCanvas({type:b.dataset.canvas,q:uq?uq.text:S.threadTitle,answer:last?last.answer:CANNED.generic});return}
   if(b.id==='cvClose'){closeCanvas();return}
-  if(b.dataset.open){if(b.dataset.open==='last')openLast();S.pHist=null;if(S.page!=='home')S.panelOpen=true;render();return}
+  if(b.dataset.open){if(b.dataset.open==='last')openLast();S.pHist=null;if(b.closest('#panel')){S.panelOpen=true;render()}else go('home');return} /* panel History rows stay in the panel; every other list opens centred on Home */
   if(b.dataset.runtoggle!=null){const m=S.thread[+b.dataset.runtoggle];if(m){m.expanded=!m.expanded;S.keepScroll=true;render()}return}
   if(b.dataset.runstop!=null){const m=S.thread[+b.dataset.runstop];if(m){m.stopped=true;m.done=true;m.end=Date.now();clearInterval(m.timer);S.streaming=false;render();focusComposer()}return}
   if(b.dataset.fup){send(b.dataset.fup);return}
@@ -3195,7 +3196,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&S.setOpen){setMenu(false);const sb=document.querySelector('[data-setmenu]');if(sb)sb.focus();return}
   if(e.target.id==='gsearch'){if(e.key==='Enter'){e.preventDefault();runSearch(e.target.value)}else if(e.key==='Escape'){gsClose();e.target.blur()}else if(e.key==='ArrowDown'){const f=document.querySelector('.k-gsdrop button');if(f){e.preventDefault();f.focus()}}return}
   if(e.key==='Enter'&&e.target.id==='cereFind'){e.preventDefault();const q=e.target.value.trim();if(q)cerePost({cmd:'find',q});return}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='j'){e.preventDefault();if(S.page==='home'){focusComposer();return}S.panelOpen=!S.panelOpen;render()} /* no panel on Home: focus the Home composer */
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='j'){e.preventDefault();if(S.page==='home'){focusComposer();return}if(noPanelPage())return;S.panelOpen=!S.panelOpen;render()} /* no panel on Home: focus the Home composer */
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const f=el('gsearch');if(f){f.focus();f.select()}}
   if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.classList&&e.target.classList.contains('fbtext')){e.preventDefault();submitFb(+e.target.dataset.mi);return}
   if(e.key==='Escape'&&S.fbOpen!=null){S.fbWrite=false;S.fbOpen=null;S.keepScroll=true;render();return}
