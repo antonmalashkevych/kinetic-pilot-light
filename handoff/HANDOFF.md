@@ -1,4 +1,4 @@
-# Kinetic - light theme, chat on the right - developer handoff
+# Kinetic - light theme, chat centred on Home, chat panel on the right - developer handoff
 
 ## 1. Purpose and sources
 
@@ -65,6 +65,7 @@ What changed since the first handoff. Everything not listed here is the same.
 - Layout is now `sidebar | page | chat panel` (`#app > #sidebar, #stage > #page, #panel`). Baseline was `sidebar | panel | page`.
 - The left sidebar holds only program modules (Home, Analytical library, Cerebrum, Agents) plus Recent searches.
 - Exceptions: Home and Conversations. On Home the chat is the page itself, centred. Conversations is the chat list itself. The panel is hidden on both (4.3, 11).
+- The rule for every module page, including ones not in this prototype (for example Superset and other Analytics modules): content in the centre, chat in the right panel, same header button, same panel behaviour and the same canvas transition (4.7).
 - Chat controls moved into the chat panel header: New chat (+) and History. On Home they sit in the thread bar. Pinned and Recent moved into the History view and the empty Home.
 - The panel is open by default on every page except Home and Conversations (`S.panelOpen:true`, shown only when `panelShown()`). Details in section 4.2.
 - Screenshots: `docs/before-library-chat.png` / `docs/after-library-chat.png`, `docs/after-history.png`.
@@ -587,7 +588,7 @@ Open question for Anton:
 ## 13. Acceptance checklist
 
 Layout
-- [ ] Order is sidebar | page | chat panel. The panel is on the right, 400px, open by default on every page except Home.
+- [ ] Order is sidebar | page | chat panel. The panel is on the right, 400px, open by default on every module page (everything except Home and Conversations), including modules not in the prototype.
 - [ ] Home and Conversations never show the panel or Ask Kinetic.
 - [ ] Sidebar items, in order: brand (Home link) + collapse toggle, Home, "Workspace", Analytical library, Cerebrum, Agents, "Recent searches", foot (user, Help, Settings).
 - [ ] No New chat, Search, Conversations, Pinned or Recent in the sidebar. No History icon in the foot.
