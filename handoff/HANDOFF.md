@@ -2,7 +2,7 @@
 
 ## 1. Purpose and sources
 
-This document lists every user-visible change between the original Kinetic prototype and the new handoff prototype.
+This document is the complete list of user-visible changes from the original Kinetic prototype to the handoff prototype, including every CPO request. Work through it top to bottom.
 You should not need to diff the files. Every value below was read from the file or measured in headless Chrome at 1440 x 900.
 
 - New prototype (visual source of truth): https://antonmalashkevych.github.io/kinetic-pilot-light/handoff/
@@ -17,21 +17,6 @@ How the new file is built (so you read the right CSS):
 - The effective light rules are everything keyed on `:root[data-theme="light"]:not([data-variant="grey"])`. The blocks marked `PURPLE BLEND` and `PURPLE BLEND v2` are the final word and override the earlier orange blocks.
 - Ignore every `[data-variant="grey"]` rule. There is no UI to reach that variant.
 - All data in both files is mocked demo data.
-
-## Changes in v2
-
-What changed since the first handoff. Everything not listed here is the same.
-
-- **Home is the chat.** Asking on Home shows the conversation centred, as the main column. The Home composer stays pinned under the thread. Answers use the full column width (48.25rem), not the 400px panel (4.3).
-- **No panel on Home or Conversations.** The right panel is hidden on Home and on the Conversations page, always. On every other page it works as before: right, 400px, open by default (4.2).
-- **Conversations open on Home.** Opening or starting a conversation from a list lands on Home with it centred: Conversations page rows and New chat, empty-Home history, the Home thread-bar History, and conversation rows in search results. Only rows in the panel's History view (on other pages) open in the panel (4.2).
-- **No Ask Kinetic on Home or Conversations.** The header right slot is empty there. On other pages Ask Kinetic still toggles the panel (4.4).
-- **Thread bar on Home.** A slim bar above the centred thread: conversation title, New chat, History. History opens the conversation list in the centre (4.3).
-- **Home history.** "Pick up where you left off" is now the real history: Pinned, Recent, "All conversations" (4.3).
-- **One conversation everywhere.** The same conversation shows centred on Home and in the panel on other pages (4.2).
-- **Expand = continue on Home.** The panel Expand button goes to Home with the conversation centred. The separate expanded chat mode and its "Dock to panel" button are gone (4.2).
-- **Animated canvas transition.** Open as report, Create dashboard and Sources from the panel on another page now animate into Home (chat centre + canvas right) in 350ms. Closing the canvas reverses it and returns to that page with the chat in the panel. Instant with reduced motion (4.7).
-- Screenshots updated: `after-conversations`, `after-home`, `after-home-answer`, `after-history`, `after-library-chat`, `after-sources`. New: `after-home-thread-bar`, `after-report-transition-1..3`, `after-agents-report`.
 
 ## 2. Summary of changes
 
