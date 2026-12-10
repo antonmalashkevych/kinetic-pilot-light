@@ -1115,6 +1115,31 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 .k-ghost{position:absolute;top:0;left:0;z-index:1;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;background:var(--k-bg)}
 .k-anim-up{position:relative;z-index:2}
 .chatcol.k-anim-up{background:var(--k-bg)}
+/* ===================== CARD STANDARD (2026-12-10) =====================
+   One padding and one hover for every card (prompt card recipe). Agents cards follow the prompt card anatomy:
+   status top-left > title (button, the keyboard target) > body > meta > action row (meta left; primary > icon > "..." right). */
+:root{--k-card-pad:12px 14px;--k-card-hover-line:#9B80BE;--k-card-hover:0 8px 24px rgba(13,32,58,.12)}
+.agc{padding:var(--k-card-pad);gap:.375rem;border-radius:12px;cursor:pointer;position:relative;transition:box-shadow .15s,border-color .15s}
+.agc:hover{border-color:var(--k-card-hover-line);box-shadow:var(--k-card-hover)}
+.agc.live:hover{border-color:var(--k-card-hover-line)}
+.agc-top{display:flex;align-items:center;gap:.375rem;min-height:22px}
+.agc-t{margin:0;font-size:14px;font-weight:700;line-height:1.35;color:var(--k-ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.agc-open{text-align:left;font:inherit;color:inherit;border-radius:4px}
+.agc-open:hover{color:var(--k-accent)}
+.agc-open:focus-visible{outline:none;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #37017C}
+.ag-table .agc-open.nm{font-weight:700;font-size:13px}
+.agc>.agc-meta{margin:0}
+.agc-row{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem;margin-top:auto;padding-top:.375rem}
+.agc-rowmeta{flex:1 1 9rem;min-width:0;font-size:12px;color:var(--k-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agc-acts{display:flex;align-items:center;gap:.125rem;flex:none;margin-left:auto;flex-wrap:nowrap}
+.agc-acts>.k-btn--primary{padding:0 .75rem;margin-right:.25rem}
+.agc-acts .k-iconbtn .k-i{width:16px;height:16px}
+.agc-acts .pg-menu{right:0;left:auto}
+.ag-table td.acts{white-space:nowrap}
+.ag-table .acts .agc-acts{justify-content:flex-end}
+.ansfoot .pg-menuwrap{display:inline-flex}
+.pg-menu.pg-menu--left{left:0;right:auto}
+.ansfoot .k-iconbtn.on{background:#E0D3F4;color:#37017C}
 /* ===================== FONT ROUND (2026-12-10) =====================
    Plain-word labels move from IBM Plex Mono to IBM Plex Sans (tabular figures where words and numbers mix).
    Mono stays for numbers, codes, [field] chips, kbd and code. No italics anywhere. */
@@ -1165,8 +1190,8 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 .pg-foryou__h h2 .k-i{width:16px;height:16px;color:#37017C}
 .pg-foryou__h span{font-size:12px;color:#51607A}
 .pg-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(13.5rem,1fr);gap:.5rem;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin}
-.pg-mini{display:flex;flex-direction:column;gap:.25rem;min-width:0;padding:.625rem .75rem;background:#FFFFFF;border:1px solid #E5E1EE;border-radius:12px;cursor:pointer}
-.pg-mini:hover{box-shadow:0 8px 24px rgba(13,32,58,.12)}
+.pg-mini{display:flex;flex-direction:column;gap:.25rem;min-width:0;padding:.625rem .75rem;background:var(--k-surface);border:1px solid var(--k-line-2);border-radius:12px;cursor:pointer}
+.pg-mini:hover{border-color:var(--k-card-hover-line);box-shadow:var(--k-card-hover)}
 .pg-mini__why{display:flex;align-items:center;gap:.3125rem;font-size:11.5px;color:#51607A}
 .pg-mini__why .k-i{width:13px;height:13px}
 .pg-mini .pg-t{font-size:13px;-webkit-line-clamp:2}
@@ -1182,18 +1207,18 @@ select.k-select{appearance:none;-webkit-appearance:none;padding-right:28px;backg
 .pg-sortnote{margin:-.5rem 0 .625rem 2.875rem;font-size:11.5px;line-height:1.3;color:#51607A} /* under the category name: 4px pad + 16px chevron + 8px gap + 10px swatch + 8px gap */
 /* to componentize: Prompt card v2 */
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17.5rem,1fr));gap:.75rem}
-.pg-card{position:relative;display:flex;flex-direction:column;gap:.375rem;min-width:0;padding:.75rem .875rem .625rem;background:#FFFFFF;border:1px solid #E5E1EE;border-radius:12px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
-.pg-card:hover{box-shadow:0 8px 24px rgba(13,32,58,.12)}
-.pg-card.is-prev{border-color:#37017C;box-shadow:0 0 0 1px #37017C}
-.pg-card.is-sel{background:var(--pg-grad-v) left center/3px 100% no-repeat,#F1EBFA;border-color:#37017C}
+.pg-card{position:relative;display:flex;flex-direction:column;gap:.375rem;min-width:0;padding:var(--k-card-pad);background:var(--k-surface);border:1px solid var(--k-line-2);border-radius:12px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.pg-card:hover{border-color:var(--k-card-hover-line);box-shadow:var(--k-card-hover)}
+.pg-card.is-prev{border-color:var(--k-accent);box-shadow:0 0 0 1px var(--k-accent)}
+.pg-card.is-sel{background:var(--pg-grad-v) left center/3px 100% no-repeat,var(--k-accent-soft);border-color:var(--k-accent)}
 .pg-top{display:flex;align-items:center;flex-wrap:wrap;gap:.375rem;min-height:22px;padding-right:1.5rem}
-.pg-t{margin:0;font-size:14px;font-weight:700;line-height:1.35;color:#0D203A;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pg-t{margin:0;font-size:14px;font-weight:700;line-height:1.35;color:var(--k-ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .pg-open{text-align:left;font:inherit;color:inherit;border-radius:4px}
 .pg-open:hover{color:#37017C}
-.pg-q{margin:0;font-size:13px;line-height:1.45;color:#51607A;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pg-q{margin:0;font-size:13px;line-height:1.45;color:var(--k-ink-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .pg-catrow{margin-top:.125rem}
 .pg-foot{display:flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:.375rem}
-.pg-meta{flex:1;min-width:0;font-size:12px;color:#51607A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-meta{flex:1;min-width:0;font-size:12px;color:var(--k-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-acts{display:flex;align-items:center;gap:.125rem;flex:none}
 .pg-acts .k-iconbtn .k-i{width:16px;height:16px}
 /* to componentize: Button Small (prototype keeps the 32px control height, tighter padding) */
@@ -2892,11 +2917,12 @@ function msgHTML(m){
         <button class="ansrow" data-act="Provenance is mocked in this prototype">${ic('chevron-right')}<span>Provenance · Output contract</span></button>
       </div>
       <div class="ansfoot">
-        <button class="k-btn" data-canvas="report">${ic('file-text')}Open as report</button>
-        <button class="k-btn" data-canvas="dashboard">${ic('layout-grid')}Create dashboard</button>
-        <button class="k-btn" data-act="Added to the Analytical library">${ic('library')}Add to library</button>
-        <button class="k-btn" data-act="Subscribe is mocked in this prototype">${ic('bell')}Subscribe</button>
-        <button class="k-btn" data-act="Pinned">${ic('pin')}Pin</button>
+        <button class="k-btn k-btn--primary" data-canvas="report" data-tip="Open the answer as a report beside the chat">${ic('file-text')}Open as report</button>
+        <button class="k-iconbtn${m.pinned?' on':''}" data-anspin="${mi}" aria-pressed="${!!m.pinned}" data-tip="${m.pinned?'Unpin answer':'Pin answer'}" aria-label="${m.pinned?'Unpin answer':'Pin answer'}">${ic('pin')}</button>
+        <span class="pg-menuwrap"><button class="k-iconbtn${S.ansMenu===mi?' on':''}" data-ansmore="${mi}" aria-haspopup="menu" aria-expanded="${S.ansMenu===mi}" data-tip="More actions" aria-label="More answer actions">${ic('ellipsis')}</button>${S.ansMenu===mi?`<div class="pg-menu pg-menu--left" role="menu" aria-label="More answer actions">
+          <button role="menuitem" data-canvas="dashboard">${ic('layout-grid')}Create dashboard</button>
+          <button role="menuitem" data-act="Added to the Analytical library">${ic('library')}Add to library</button>
+          <button role="menuitem" data-act="Subscribe is mocked in this prototype">${ic('bell')}Subscribe</button></div>`:''}</span>
       </div>
     </div>
     ${msgActsHTML(m,mi)}
@@ -2962,7 +2988,7 @@ function libraryHTML(){
         </div>
       </div>
       <section class="k-card">
-        <div class="k-card__head"><span>Library</span><div class="k-card__actions"><button class="k-iconbtn" data-act="Add to library is mocked in this prototype">${ic('plus')}</button></div></div>
+        <div class="k-card__head"><span>Library</span><div class="k-card__actions"><button class="k-iconbtn" data-act="Add to library is mocked in this prototype" data-tip="Add to library" aria-label="Add to library">${ic('plus')}</button></div></div>
         <div class="k-empty"><p class="k-empty__title">Nothing here yet</p><p>Save reports, dashboards, charts and briefings from a conversation to find them here.</p></div>
       </section>
     </div>
@@ -3306,6 +3332,7 @@ Object.assign(IC,Object.fromEntries(Object.entries({
  'ellipsis':'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
  'arrow-down-to-line':'<path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/>',
  'list-checks':'<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+ 'link':'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
  'share':'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',
  'layers':'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
  'eye':'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
@@ -3315,7 +3342,7 @@ Object.assign(IC,Object.fromEntries(Object.entries({
  'arrow-up-down':'<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
  'users':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
 }).filter(([k])=>!IC[k])));
-/* eye, eye-off, upload, user and arrow-up-down are Lucide icons to add to the approved pack */
+/* eye, eye-off, upload, user, arrow-up-down and link are Lucide icons to add to the approved pack */
 const pgNoIc='<i class="pg-noic" aria-hidden="true"></i>';
 
 S.pg={q:'',cat:'All',src:'all',sort:'team',dir:1,sortBeforeSearch:null,view:(()=>{try{return localStorage.getItem('kinetic-pg-view')==='table'?'table':'cards'}catch(e){return 'cards'}})(),
@@ -3401,7 +3428,7 @@ function pgMenuHTML(p,up){
     <button role="menuitem" data-pgedit="${p.id}">${ic('pencil')}Edit</button>
     <button role="menuitem" data-pgdup="${p.id}">${ic('layers')}Duplicate</button>
     <button role="menuitem" data-pgmovemenu="${p.id}">${ic('folder')}Move to${ic('chevron-right','pg-sub')}</button>
-    <button role="menuitem" data-pglink="${p.id}">${ic('share')}Copy link</button>
+    <button role="menuitem" data-pglink="${p.id}">${ic('link')}Copy link</button>
     <button role="menuitem" data-pghide="${p.id}">${ic(p.hidden?'eye':'eye-off')}${p.hidden?'Unhide':'Hide'}</button>
     <hr>
     <button role="menuitem" class="danger" data-pgdel="${p.id}">${ic('trash-2')}Delete</button></div>`;
@@ -3651,6 +3678,11 @@ function pgDlgHTML(){
       ${n?`<label class="pg-fld"><span>Move prompts to</span><select class="ae-sel" id="pgCDto" aria-label="Move prompts to">${others.map(x=>`<option value="${x.k}"${d.to===x.k?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`:''}</div>
       <div class="pg-dlg__f"><button class="k-btn" data-pgdlgcancel="1">Cancel</button><button class="k-btn k-btn--primary pg-danger" data-pgcatdelyes="1">${ic('trash-2')}Delete category</button></div></div>`;
   }
+  if(d.type==='agdel'){const a=agById(d.id);if(!a)return '';
+    return `<div class="pg-dlg pg-dlg--sm" role="alertdialog" aria-modal="true" aria-labelledby="pgDlgT" aria-describedby="pgDlgD"><h2 id="pgDlgT">Delete “${esc(a.name)}”?</h2>
+      <div class="pg-dlg__b"><p id="pgDlgD">The agent and its schedule are removed. Past runs stay in Activity. You can undo this right after.</p></div>
+      <div class="pg-dlg__f"><button class="k-btn" data-pgdlgcancel="1">Cancel</button><button class="k-btn k-btn--primary pg-danger" data-agdelyes="${a.id}">${ic('trash-2')}Delete agent</button></div></div>`;
+  }
   if(d.type==='replace'){const p=pgById(d.id),home=PG.filter(x=>x.home);
     return `<div class="pg-dlg pg-dlg--sm" role="dialog" aria-modal="true" aria-labelledby="pgDlgT"><h2 id="pgDlgT">Home is full. Replace which?</h2>
       <div class="pg-dlg__b"><p>Home shows ${PG_HOME_CAP} prompts. Pick one to swap for “${esc(p.t)}”.</p>
@@ -3713,6 +3745,8 @@ document.addEventListener('click',e=>{
     if(b.dataset.pgsave){pgSave();return}
     if(b.dataset.pgsw){d.color=b.dataset.pgsw;pgDlgRender();const s=document.querySelector(`#pgLayer [data-pgsw="${d.color}"]`);if(s)s.focus();return}
     if(b.dataset.pgcatsave){pgCatSave();return}
+    if(b.dataset.agdelyes){const id=b.dataset.agdelyes,i=AGENTS.findIndex(x=>x.id===id);pgDlgClose();if(i<0)return;const ag=AGENTS[i];AGENTS.splice(i,1);delete LIVE[id];if(PLAY&&PLAY.a.id===id)PLAY=null;S.ag.view='list';S.ag.menu=null;render();
+      pgToast('Deleted '+ag.name,()=>{AGENTS.splice(i,0,ag);render()});return}
     if(b.dataset.pgcatdelyes){const k=d.k,to=d.to;pgDlgClose();const c=pgCat(k);if(S.pg.cat===k)S.pg.cat='All';pgUndoable(()=>{PG.forEach(p=>{if(p.cat===k)p.cat=to});PG_CATS.splice(PG_CATS.indexOf(c),1)},`Deleted category “${c.n}”`);return}
     if(b.dataset.pgdelyes){const ids=d.ids;pgDlgClose();const wasPrev=ids.includes(S.pg.preview);if(wasPrev){S.pg.preview=null;S.panelOpen=S.pg.prevPanel!==false}
       pgUndoable(()=>{PG=PG.filter(p=>!ids.includes(p.id));ids.forEach(i=>S.pg.sel.delete(i))},ids.length===1?'Prompt deleted':`${ids.length} prompts deleted`);if(wasPrev){S.keepScroll=true;render()}return}
@@ -3870,6 +3904,14 @@ function go(page){
   S.page=page;S.returnPage=null;render();
 }
 
+/* answer card footer: Pin toggle and "..." menu (card standard, 2026-12-10) */
+document.addEventListener('click',e=>{
+  const pin=e.target.closest&&e.target.closest('[data-anspin]'),more=e.target.closest&&e.target.closest('[data-ansmore]');
+  if(pin){const m=S.thread[+pin.dataset.anspin];if(m){m.pinned=!m.pinned;S.keepScroll=true;render();toast(m.pinned?'Pinned':'Unpinned')}return}
+  if(more){const i=+more.dataset.ansmore;S.ansMenu=S.ansMenu===i?null:i;S.keepScroll=true;render();const f=document.querySelector('.ansfoot .pg-menu button');if(f)f.focus({preventScroll:true});return}
+  if(S.ansMenu!=null){S.ansMenu=null;S.keepScroll=true;setTimeout(render,0)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ansMenu!=null){e.stopImmediatePropagation();const i=S.ansMenu;S.ansMenu=null;S.keepScroll=true;render();const b=document.querySelector(`[data-ansmore="${i}"]`);if(b)b.focus()}},true);
 /* ============ render ============ */
 function render(){
   if(ANIM.busy){ANIM.pending=true;return} /* a canvas transition is running: render once it ends */
@@ -4651,22 +4693,38 @@ function myAgentsHTML(){
     <div class="k-chips">${['All','Running','Needs attention','Paused'].map(c=>`<button class="k-chip${S.ag.chip===c?' on':''}" data-ag="chip" data-arg="${c}">${c}</button>`).join('')}</div></div>`;
   if(!list.length)return tb+`<div class="k-empty"><p class="k-empty__title">No agents match.</p><p>Clear the search or pick another filter.</p></div>`;
   if(S.ag.layout==='table')return tb+`<div class="ag-tablewrap"><table class="ag-table"><thead><tr><th>Agent</th><th>Status</th><th>Schedule</th><th>Next run</th><th>Last runs</th><th>Delivery</th><th></th></tr></thead><tbody>${list.map(a=>{const [k,l]=agStatus(a);
-    return `<tr data-ag="open" data-arg="${a.id}"><td><div class="nm">${esc(a.name)}</div><div class="sub">${esc(a.instr)}</div></td><td><span class="ag-pill ${k}">${l}</span></td><td>${esc(schedText(a))}</td><td>${esc(nextText(a).replace(/^Next run /,''))}</td><td>${stripHTML(a)}</td><td>${delivText(a)}</td>
-    <td class="acts"><button class="k-iconbtn" title="${a.status==='paused'?'Resume':'Pause'}" data-ag="pause" data-arg="${a.id}">${ic(a.status==='paused'?'play':'pause')}</button><button class="k-iconbtn" title="Edit" data-ag="edit" data-arg="${a.id}">${ic('pencil')}</button><button class="k-iconbtn" title="Activity" data-ag="activity" data-arg="${a.id}">${ic('activity')}</button><button class="k-iconbtn" title="Open map" data-ag="open" data-arg="${a.id}">${ic('map')}</button></td></tr>`}).join('')}</tbody></table></div>`;
+    return `<tr data-ag="open" data-arg="${a.id}"><td><button class="nm agc-open" data-ag="open" data-arg="${a.id}">${esc(a.name)}</button><div class="sub">${esc(a.instr)}</div></td><td><span class="ag-pill ${k}">${l}</span></td><td>${esc(schedText(a))}</td><td>${esc(nextText(a).replace(/^Next run /,''))}</td><td>${stripHTML(a)}</td><td>${delivText(a)}</td>
+    <td class="acts"><div class="agc-acts">${agPrimary(a)}${agPauseBtn(a)}${agMoreHTML(a,'row')}</div></td></tr>`}).join('')}</tbody></table></div>`;
   return tb+`<div class="ag-cards">${list.map(cardHTML).join('')}</div>`;
+}
+/* Card standard (2026-12-10): status top-left > title (button) > body > meta > action row (meta left; primary > icon > "..." right) */
+function agPrimary(a,cls){ /* one contextual primary, shared by card, table and detail */
+  const live=LIVE[a.id],paused=a.status==='paused',pend=APPROVALS.find(x=>!x.decided&&x.from===a.id);
+  const B=(act,arg,label,tip,extra='')=>`<button class="k-btn k-btn--primary ${cls||''}" data-ag="${act}" data-arg="${arg}" data-tip="${tip}" aria-label="${label}: ${esc(a.name)}"${extra}>${label}</button>`;
+  if(paused)return B('pause',a.id,'Resume','Resume the schedule');
+  if(pend)return B('gotoap',pend.id,'Review','Review the approval waiting for you');
+  if(live)return B('runnow',a.id,'Running','This agent is running now',' aria-disabled="true"');
+  return B('runnow',a.id,'Run now','Run this agent once now');
+}
+function agPauseBtn(a){return a.status==='paused'?'':`<button class="k-iconbtn" data-ag="pause" data-arg="${a.id}" aria-pressed="false" data-tip="Pause agent" aria-label="Pause agent: ${esc(a.name)}">${ic('pause')}</button>`}
+function agMoreHTML(a,where){
+  const id=where+':'+a.id,open=S.ag.menu===id;
+  return `<span class="ae-menuwrap pg-menuwrap"><button class="k-iconbtn${open?' on':''}" data-ag="menu" data-arg="${id}" aria-haspopup="menu" aria-expanded="${open}" data-tip="More actions" aria-label="More actions: ${esc(a.name)}">${ic('ellipsis')}</button>${open?`<div class="pg-menu${S.ag.menuUp?' up':''}" role="menu" aria-label="More actions for ${esc(a.name)}">
+    <button role="menuitem" data-ag="edit" data-arg="${a.id}">${ic('pencil')}Edit settings</button>
+    <button role="menuitem" data-ag="activity" data-arg="${a.id}">${ic('activity')}View activity</button>
+    ${where==='row'?`<button role="menuitem" data-ag="open" data-arg="${a.id}">${ic('map')}Open map</button>`:''}
+    ${a.from?`<button role="menuitem" data-ag="source" data-arg="${a.id}">${ic('external-link')}Open source conversation</button>`:''}
+    <hr><button role="menuitem" class="danger" data-ag="delask" data-arg="${a.id}">${ic('trash-2')}Delete</button></div>`:''}</span>`;
 }
 function cardHTML(a){
   const [k,l]=agStatus(a),live=LIVE[a.id],last=a.runs[0];
-  const acts=S.ag.del===a.id?`<span class="ag-confirm">Delete this agent and its schedule?</span><span class="sp"></span><button class="ag-lnk" data-ag="delno">Cancel</button><button class="ag-lnk danger box" data-ag="delyes" data-arg="${a.id}">Delete</button>`
-    :`<button class="ag-lnk danger" data-ag="del" data-arg="${a.id}">Delete</button><button class="ag-lnk" data-ag="pause" data-arg="${a.id}">${a.status==='paused'?'Resume':'Pause'}</button><span class="sp"></span>
-      <button class="ag-lnk box" data-ag="edit" data-arg="${a.id}">${ic('pencil')}Edit</button><button class="ag-lnk" data-ag="activity" data-arg="${a.id}">Activity</button>${a.from?`<button class="ag-lnk" data-act="Opens the source conversation: ${a.from}">${ic('external-link')}</button>`:''}`;
-  return `<article class="agc${live?' live':''}" data-ag="open" data-arg="${a.id}" tabindex="0" aria-label="Open ${esc(a.name)}">
-    <div class="agc-top"><span class="agc-ic">${ic('bot')}</span><div class="agc-tt"><h3>${esc(a.name)}</h3><div class="agc-meta"><span class="k">Agent</span> · ${esc(schedText(a))}</div></div><span class="ag-pill ${k}">${l}</span></div>
-    ${a.from?`<div class="agc-meta" style="margin-top:-.25rem">Created from an answer in ${esc(a.from)}</div>`:''}
+  return `<article class="agc${live?' live':''}" data-ag="open" data-arg="${a.id}">
+    <div class="agc-top"><span class="ag-pill ${k}">${l}</span></div>
+    <h3 class="agc-t"><button class="agc-open" data-ag="open" data-arg="${a.id}">${esc(a.name)}</button></h3>
+    <div class="agc-meta"><span class="k">Agent</span> · ${esc(schedText(a))}${a.from?` · from ${esc(a.from)}`:''}</div>
     <p class="agc-instr">${esc(a.instr)}</p>
     <div class="agc-runs">${stripHTML(a)}<span>${live?'Running now · '+esc(nowLabel(live)):last?`Run #${last.num} · ${KIND[last.kind][1]} · ${esc(last.when)}`:'Not yet run'}</span></div>
-    <div class="agc-foot"><span><b>${esc(nextText(a))}</b></span><span>${delivText(a)}</span></div>
-    <div class="agc-acts">${acts}</div></article>`;
+    <div class="agc-row"><span class="agc-rowmeta">${esc(nextText(a))} · ${delivText(a)}</span><div class="agc-acts">${agPrimary(a)}${agPauseBtn(a)}${agMoreHTML(a,'card')}</div></div></article>`;
 }
 function nowLabel(r){const e=[...r.ev].reverse().find(e=>r.clock>=e.t);return e?STN[e.st].l:'starting'}
 
@@ -4677,8 +4735,9 @@ function agDetailHTML(){
   return headHTML(crumb)+`<div class="k-scroll"><div class="k-wrap ag-wrap ag-wrap--wide">
   <div class="agd-head"><span class="agd-ic">${ic('bot')}</span><div class="agd-tt"><h1>${esc(a.name)}</h1>
     <div class="agd-meta"><span class="ag-pill ${k}">${l}</span><span>${ic('calendar')}${esc(schedText(a))}</span><span>${ic('clock')}${esc(nextText(a))}</span><span>${ic('mail')}${delivText(a)}</span>${a.from?`<button class="ag-lnk" style="height:22px" data-act="Opens the source conversation: ${a.from}">${ic('external-link')}${esc(a.from)}</button>`:''}</div></div>
-    <div class="agd-acts"><button class="k-btn" data-ag="pause" data-arg="${a.id}">${ic(a.status==='paused'?'play':'pause')}${a.status==='paused'?'Resume':'Pause'}</button>
-    <button class="k-btn k-btn--primary" data-ag="runnow" data-arg="${a.id}"${LIVE[a.id]?' disabled':''}>${ic('play')}${LIVE[a.id]?'Running':'Run now'}</button></div></div>
+    <div class="agd-acts">${a.status==='paused'?'':`<button class="k-btn" data-ag="pause" data-arg="${a.id}" data-tip="Stop new runs until you resume">${ic('pause')}Pause</button>`}
+    ${(a.status==='paused'||APPROVALS.some(x=>!x.decided&&x.from===a.id))&&!LIVE[a.id]?`<button class="k-btn" data-ag="runnow" data-arg="${a.id}" data-tip="Run this agent once now">${ic('play')}Run now</button>`:''}
+    ${agPrimary(a)}</div></div>
   <div class="k-tabs">${[['Live','Live map',null],['Runs','Runs',a.runs.length],['Settings','Settings',null]].map(([id,n,c])=>`<button class="k-tab${t===id?' on':''}" data-ag="dtab" data-arg="${id}">${n}${c!=null?`<span class="k-count">${c}</span>`:''}</button>`).join('')}</div>
   ${body}</div></div>`;
 }
@@ -4826,7 +4885,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='agactsel'){S.ag.actAgent=t.value;agRender();return}
   if(t.tagName==='SELECT'&&t.dataset.agf){draftSet(t.dataset.agf,t.value);if(/event$/.test(t.dataset.agf)){const i=+t.dataset.agf.split('.')[1];const tr=S.ag.draft.triggers[i];if(tr.event==='threshold'&&!tr.metric)Object.assign(tr,{metric:TMETRICS[0],op:'above',value:'10%'})}agRender()}});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('agc')&&e.target===document.activeElement){e.preventDefault();openAgent(e.target.dataset.arg)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.page==='agents'&&S.ag.menu&&/^(card|row):/.test(S.ag.menu)){e.preventDefault();e.stopImmediatePropagation();const id=S.ag.menu;S.ag.menu=null;agRender();const b=document.querySelector(`[data-ag="menu"][data-arg="${id}"]`);if(b)b.focus()}},true);
 document.addEventListener('mousemove',e=>{
   const cv=e.target.id==='agfleet'?e.target:null,tip=el('agtip');
   if(!cv){if(S.ag.hoverId){S.ag.hoverId=null;if(tip)tip.hidden=true}return}
@@ -4843,7 +4902,9 @@ document.addEventListener('click',e=>{
   const sk=e.target.closest('[data-agseek]');
   if(sk&&PLAY&&!PLAY.live){const r=sk.getBoundingClientRect();PLAY.clock=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*PLAY.end;if(PLAY.clock>=PLAY.end)PLAY.clock=PLAY.total;agFeedKey='';return}
   const b=e.target.closest('[data-ag]');if(!b)return;
+  if(b.getAttribute('aria-disabled')==='true')return;
   const act=b.dataset.ag,arg=b.dataset.arg,a=agById(arg);
+  if(act!=='menu'&&S.ag.menu&&/^(card|row):/.test(S.ag.menu))S.ag.menu=null;
   const go=()=>{const sc=document.querySelector('#page .k-scroll');render();if(sc){const s2=document.querySelector('#page .k-scroll');if(s2)s2.scrollTop=0}};
   switch(act){
     case 'tab':S.ag.tab=arg;S.ag.view='list';S.ag.del=null;agRender();break;
@@ -4860,8 +4921,9 @@ document.addEventListener('click',e=>{
     case 'actagent':S.ag.actAgent=S.ag.actAgent===arg?'all':arg;agRender();break;
     case 'actstatus':S.ag.actStatus=arg;agRender();break;
     case 'pause':if(!a)return;a.status=a.status==='paused'?'active':'paused';toast(a.status==='paused'?(LIVE[a.id]?'Paused. The current run finishes; no new runs start':'Paused. No new runs start'):`Resumed. ${nextText(a)}`);agRender();break;
-    case 'del':S.ag.del=arg;agRender();break;
+    case 'del':case 'delask':S.ag.menu=null;pgDialog({type:'agdel',id:arg});break;
     case 'delno':S.ag.del=null;agRender();break;
+    case 'source':if(a)toast('Opens the source conversation: '+a.from);agRender();break;
     case 'delyes':{const i=AGENTS.findIndex(x=>x.id===arg);if(i<0)return;const n=AGENTS[i].name;AGENTS.splice(i,1);delete LIVE[arg];if(PLAY&&PLAY.a.id===arg)PLAY=null;S.ag.del=null;S.ag.view='list';toast('Deleted '+n);go();break}
     case 'runnow':case 'retry':if(!a)return;if(LIVE[a.id]){toast('Already running');return}
       PLAY=startLive(a,act==='retry'?'ok':null);S.ag.view='detail';S.ag.id=a.id;S.ag.dtab='Live';
@@ -4874,7 +4936,7 @@ document.addEventListener('click',e=>{
     case 'replayrun':bindPlay(+arg);S.ag.dtab='Live';agRender();break;
     case 'replayof':{const [id,num]=arg.split(':');S.ag.view='detail';S.ag.id=id;S.ag.dtab='Live';bindPlay(+num);go();break}
     case 'gotoap':S.ag.view='list';S.ag.tab='Approvals';if(arg)S.ag.apSel=arg;go();break;
-    case 'menu':S.ag.menu=S.ag.menu===arg?null:arg;agRender();break;
+    case 'menu':S.ag.menu=S.ag.menu===arg?null:arg;S.ag.menuUp=false;agRender();if(S.ag.menu&&/^(card|row):/.test(S.ag.menu)){const m=document.querySelector('.agc-acts .pg-menu');if(m&&m.getBoundingClientRect().bottom>innerHeight-8){S.ag.menuUp=true;m.classList.add('up')}const f=m&&m.querySelector('button');if(f)f.focus({preventScroll:true})}break;
     case 'skilladd':S.ag.draft.skills.push(arg);S.ag.draft.dirty=true;S.ag.menu=null;agRender();break;
     case 'skilldel':S.ag.draft.skills.splice(+arg,1);S.ag.draft.dirty=true;agRender();break;
     case 'trigadd':S.ag.draft.triggers.push(arg==='schedule'?{type:'schedule',freq:'weekly',time:'7:00 AM'}:{type:'event',event:'remittance'});S.ag.draft.dirty=true;agRender();break;
